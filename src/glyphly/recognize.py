@@ -9,6 +9,7 @@ word gets its own box (the network has no word-box output).
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -125,4 +126,90 @@ def recognize(
     return [r for r in results if r is not None]
 
 
-__all__ = ["Decoded", "Span", "charset", "ctc_decode", "recognize", "word_spans"]
+# The PP-OCRv5 Arabic-script model was trained on short line images: on a real Arabic book
+# page, lines wider than about 14 times their height came back nearly empty (three
+# characters for a 60-character line) while shorter ones read well. Such lines are cut into
+# pieces at their faintest columns (word gaps where possible) and read piece by piece. On
+# real-scan dev pages (bench/real.py): Arabic mean CER 42% -> 29%, Persian 61% -> 57% at
+# 8 heights; the other script models read long lines well and got slightly worse when cut,
+# so they are left whole.
+LINE_ASPECT = 8.0
+
+
+def _ink(crop: np.ndarray) -> np.ndarray:
+    gray = crop.mean(axis=2) if crop.ndim == 3 else crop.astype(np.float32)
+    return (gray < gray.mean() - 0.5 * gray.std()).sum(axis=0)
+
+
+def cut_long(crop: np.ndarray, aspect: float = LINE_ASPECT) -> list[tuple[int, int]]:
+    """Column ranges of a line image, each at most ``aspect`` x its height wide, cut at the
+    faintest column near each even split point."""
+    h, w = crop.shape[:2]
+    if w <= aspect * h:
+        return [(0, w)]
+    ink = _ink(crop)
+    n = int(np.ceil(w / (aspect * h)))
+    cuts = [0]
+    for k in range(1, n):
+        target = k * w // n
+        lo, hi = max(cuts[-1] + h, target - 2 * h), min(w - h, target + 2 * h)
+        if hi > lo:
+            cuts.append(lo + int(np.argmin(ink[lo:hi])))
+    cuts.append(w)
+    return [(a, b) for a, b in itertools.pairwise(cuts) if b - a > 2]
+
+
+def recognize_long(
+    session: ort.InferenceSession,
+    chars: list[str],
+    crops: list[np.ndarray],
+    aspect: float = LINE_ASPECT,
+) -> list[tuple[Decoded, float]]:
+    """``recognize`` for models that fail on long lines: lines wider than ``aspect`` x their
+    height are read in pieces and joined. Joined lines report steps as pixel columns (share
+    1.0); a space is put between pieces when the cut falls in a blank gap."""
+    plans = [cut_long(c, aspect) for c in crops]
+    if all(len(p) == 1 for p in plans):
+        return recognize(session, chars, crops)
+    pieces: list[np.ndarray] = []
+    for crop, plan in zip(crops, plans, strict=True):
+        pieces += [crop[:, a:b] for a, b in plan] if len(plan) > 1 else [crop]
+    got = recognize(session, chars, pieces)
+    out: list[tuple[Decoded, float]] = []
+    k = 0
+    for crop, plan in zip(crops, plans, strict=True):
+        if len(plan) == 1:
+            out.append(got[k])
+            k += 1
+            continue
+        ink = _ink(crop)
+        h = crop.shape[0]
+        merged = Decoded([], [], [], max(1, crop.shape[1]))
+        for j, (a, b) in enumerate(plan):
+            dec, share = got[k]
+            k += 1
+            if j and merged.chars and merged.chars[-1] != " ":
+                gap = ink[max(0, a - h // 6) : a + h // 6 + 1]
+                if gap.size and gap.max() == 0:  # cut in a blank stretch: a word gap
+                    merged.chars.append(" ")
+                    merged.steps.append(a)
+                    merged.probs.append(1.0)
+            for c, t, pr in zip(dec.chars, dec.steps, dec.probs, strict=True):
+                x = (t + 0.5) / max(1, dec.n_steps) / max(share, 1e-6)
+                merged.chars.append(c)
+                merged.steps.append(a + int(min(1.0, x) * (b - a)))
+                merged.probs.append(pr)
+        out.append((merged, 1.0))
+    return out
+
+
+__all__ = [
+    "Decoded",
+    "Span",
+    "charset",
+    "ctc_decode",
+    "cut_long",
+    "recognize",
+    "recognize_long",
+    "word_spans",
+]

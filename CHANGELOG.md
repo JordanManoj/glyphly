@@ -22,6 +22,10 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ### Fixed
 
+- Arabic-script lines wider than 8 times their height are read in pieces cut at word gaps:
+  the PP-OCRv5 Arabic model returned almost nothing for long lines. Real-scan dev pages:
+  Arabic mean character error 42% -> 29%, Persian 61% -> 57%. (Tried for the other script
+  models too: they read long lines well and got slightly worse, so only Arabic is cut.)
 - Kannada pages were read with the Telugu line model (similar letters, confident) although
   the script identifier was sure of Kannada: when it is sure, only the scripts it sees on a
   page may re-read its lines (also faster: the test suite runs in half the time).
