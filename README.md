@@ -65,9 +65,68 @@ rate, lower is better:
 | Hard: small print, white on dark, colour, perspective, cheap scan, two columns, table (105 pages) | **0.1%** | 0.0% | 15.1% | 0.5% |
 
 Two columns are read one after the other and tables row by row (each row on one line).
-Weak spot left on the hard suite: cheap scans (0.3%). These are generated pages: real
-scans and a comparison with docTR, EasyOCR, PaddleOCR and a paid OCR service come next
+Weak spot left on the hard suite: cheap scans (0.3%). These are generated pages; real scans
+follow below. A comparison with docTR, EasyOCR, PaddleOCR and a paid OCR service comes next
 (see [docs/review.md](docs/review.md)).
+
+### Real scans: glyphly vs Tesseract
+
+Real scanned book and document pages from Wikisource, each with text proofread by people
+(`bench/real.py`), 378 pages in 34 languages. glyphly runs in auto mode with **no language
+named**; Tesseract 5.5 gets its most accurate models (`tessdata_best`) and the language named,
+as it requires. Median character error per page, lower is better (bold: clearly better,
+by more than one point):
+
+| Language | glyphly | Tesseract | Pages |
+| --- | --- | --- | --- |
+| Arabic | 39% | **25%** | 12 |
+| Assamese | 13% | 14% | 12 |
+| Belarusian | **6.4%** | 14% | 12 |
+| Bengali | 11% | **6.4%** | 12 |
+| Chinese | **3.2%** | 20% | 12 |
+| Dutch | 2.2% | 2.2% | 7 |
+| English | 3.6% | **2.2%** | 12 |
+| French | 2.0% | 2.2% | 12 |
+| German | 56% | **16%** | 12 |
+| Greek | 17% | **16%** | 12 |
+| Gujarati | 36% | **22%** | 3 |
+| Hebrew | 91% | **61%** | 12 |
+| Hindi | 15% | 15% | 12 |
+| Italian | 2.8% | 3.3% | 12 |
+| Kannada | 15% | **12%** | 12 |
+| Korean | **56%** | 92% | 12 |
+| Latin | **25%** | 39% | 12 |
+| Malayalam | **23%** | 25% | 12 |
+| Marathi | 11% | **7.6%** | 12 |
+| Odia | **35%** | 43% | 12 |
+| Persian | 49% | 49% | 12 |
+| Polish | **2.7%** | 17% | 12 |
+| Portuguese | 2.3% | 2.5% | 12 |
+| Punjabi | 26% | **9.0%** | 12 |
+| Russian | 7.3% | 7.7% | 12 |
+| Sanskrit | **21%** | 24% | 12 |
+| Serbian | 2.6% | 2.9% | 1 |
+| Spanish | **6.5%** | 7.7% | 12 |
+| Swedish | 1.6% | 1.3% | 7 |
+| Tamil | **5.7%** | 55% | 12 |
+| Telugu | **23%** | 28% | 12 |
+| Thai | **20%** | 32% | 12 |
+| Ukrainian | **8.4%** | 19% | 12 |
+| Vietnamese | 18% | **7.7%** | 12 |
+
+**glyphly is better in 13 languages, Tesseract in 11, and 10 are even**; the mean of
+the medians is 19.3% for glyphly and 20.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Where Tesseract leads, the reasons differ: for Arabic and
+several Indian scripts (Bengali, Kannada, Punjabi, Gujarati, Marathi) its models were trained
+on printed books, while glyphly's come from scene-text photos (glyphly's own print-trained
+models are next); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
+pages whose reading order glyphly still partly mixes up (word for word it reads them as well
+as Tesseract: word F1 0.75 vs 0.74), plus a handwritten diary neither engine reads;
+Vietnamese is still to be investigated; English and Greek are close. Chinese and Thai are
+compared without spaces (Tesseract puts one between every character), and Tesseract reads
+Chinese with its simplified-Chinese model first, as these pages are simplified. Gujarati and
+Serbian have only a few validated pages. Reproduce: `python -m bench.real fetch`, then
+`python -m bench.real run --split all -v glyphly-auto,tesseract`.
 
 ## Languages
 
@@ -138,7 +197,8 @@ real scanned pages it never saw in training it names the script correctly 94.2% 
 - [x] Released on PyPI; [gleanly](https://github.com/JordanManoj/gleanly)'s OCR engine
 - [x] Script identifier (glyphly's own model): Indian scripts without naming the language
 - [x] Searchable PDF, ALTO XML and hOCR output
-- [ ] Head-to-head real-scan comparison with Tesseract, PaddleOCR and EasyOCR (running)
+- [x] Head-to-head on real scans with Tesseract (34 languages)
+- [ ] The same with PaddleOCR, EasyOCR and a paid OCR service
 - [ ] Speed: 10-45 s per page on a CPU today
 - [ ] Hebrew, Fraktur, Georgian, Armenian, Sinhala, polytonic Greek; better Arabic on old
       prints

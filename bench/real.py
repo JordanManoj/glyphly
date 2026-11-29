@@ -171,9 +171,17 @@ def norm(text: str) -> str:
     return " ".join(t.split())
 
 
-def cer(ocr: str, truth: str) -> float:
-    t = norm(truth)
-    return edit_distance(norm(ocr), t) / max(len(t), 1)
+# Languages written without spaces between words: some engines put a space between every
+# character (Tesseract does for Chinese and Thai), which says nothing about what was read,
+# so for them characters are compared with all whitespace removed (for every engine).
+NO_SPACES = {"zh", "ja", "th", "lo", "km", "my"}
+
+
+def cer(ocr: str, truth: str, lang: str = "") -> float:
+    t, o = norm(truth), norm(ocr)
+    if lang in NO_SPACES:
+        t, o = t.replace(" ", ""), o.replace(" ", "")
+    return edit_distance(o, t) / max(len(t), 1)
 
 
 def word_f1(ocr: str, truth: str) -> float:
@@ -223,7 +231,7 @@ TESS_LANG = {
     "uk": "ukr", "be": "bel", "sr": "srp", "el": "ell", "ar": "ara", "fa": "fas",
     "he": "heb", "hi": "hin", "mr": "mar", "sa": "san", "bn": "ben", "as": "asm",
     "or": "ori", "pa": "pan", "gu": "guj", "ta": "tam", "te": "tel", "kn": "kan",
-    "ml": "mal", "zh": "chi_tra+chi_sim", "ko": "kor", "th": "tha",
+    "ml": "mal", "zh": "chi_sim+chi_tra", "ko": "kor", "th": "tha",
 }  # fmt: skip
 TESSDATA_URL = "https://github.com/tesseract-ocr/tessdata_best/raw/main"
 
@@ -380,8 +388,8 @@ def run(split: str, names: list[str], langs: list[str] | None, out: Path | None)
             t0 = time.perf_counter()
             text, conf = fns[name](img, row["lang"])
             secs = time.perf_counter() - t0
-            result = {**row, "engine": name, "cer": cer(text, truth), "f1": word_f1(text, truth),
-                      "conf": conf, "secs": secs}  # fmt: skip
+            result = {**row, "engine": name, "cer": cer(text, truth, row["lang"]),
+                      "f1": word_f1(text, truth), "conf": conf, "secs": secs}  # fmt: skip
             results.append(result)
             if out:
                 with out.open("a", encoding="utf-8") as f:
