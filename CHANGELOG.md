@@ -22,6 +22,14 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ### Fixed
 
+- Reading order on real book scans: justified columns only a fraction of a line height
+  apart are now read one after the other (when most lines on both sides run up to the
+  gutter, so tables with wordy cells still read row by row); fragments of a facing page at
+  the image's side edge are read last instead of blocking every cut; right-to-left pages
+  read their right column first; the leading between lines no longer outranks a column
+  cut. Real-scan dev pages: mean character error 22.7% -> 21.0%, no language worse; German
+  (Gartenlaube two-column Fraktur) 63% -> 48%, French 8.2% -> 3.0%, Italian 12.2% -> 4.9%,
+  Portuguese 18.3% -> 10.5%.
 - Arabic-script lines wider than 8 times their height are read in pieces cut at word gaps:
   the PP-OCRv5 Arabic model returned almost nothing for long lines. Real-scan dev pages:
   Arabic mean character error 42% -> 29%, Persian 61% -> 57%. (Tried for the other script

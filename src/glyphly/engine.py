@@ -598,7 +598,7 @@ class Reader:
             chars = sum(len(wd.text) for wd in words)
             conf = sum(wd.confidence * len(wd.text) for wd in words) / chars
             lines.append(Line(words, box.bounds, conf, script or "default"))
-        page = Page(reading_order(lines), w, h, steps, rotation)
+        page = Page(reading_order(lines, w), w, h, steps, rotation)
         conf = page.confidence
         if conf is not None and conf < UNSURE:
             steps.append(

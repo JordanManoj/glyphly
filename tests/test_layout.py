@@ -62,3 +62,41 @@ def test_tilted_lines_with_overlapping_outer_boxes_stay_apart() -> None:
         # the outer box spans the 30 px tilt, so neighbouring outer boxes overlap
         lines.append(Line(words, (100, top, 990, top + 55), 1.0))
     assert _texts(list(reversed(lines))) == [ln.text for ln in lines]
+
+
+def test_narrow_gutter_still_separates_columns() -> None:
+    """Justified columns can be under half a line height apart (Gartenlaube scans)."""
+    left = [_line(f"left line {i} of prose", 100, 100 + 30 * i, 500) for i in range(4)]
+    right = [_line(f"right line {i} of prose", 508, 100 + 30 * i, 900) for i in range(4)]
+    mixed = [ln for pair in zip(right, left, strict=True) for ln in pair]
+    assert _texts(mixed) == [ln.text for ln in left + right]
+
+
+def test_facing_page_fragments_at_the_edge_are_read_last() -> None:
+    """A book scan's strip of the facing page must not block the column cut."""
+    title = _line("A title that spans both columns of the page", 100, 40, 900)
+    left = [_line(f"left line {i} of prose", 100, 100 + 30 * i, 500) for i in range(4)]
+    right = [_line(f"right line {i} of prose", 520, 100 + 30 * i, 900) for i in range(4)]
+    edge = [_line(f"frag{i}", 960, 30 + 25 * i, 1000) for i in range(8)]
+    got = [ln.text for ln in reading_order([*edge, *right, *left, title], width=1000)]
+    assert got == [title.text] + [ln.text for ln in left + right] + [ln.text for ln in edge]
+
+
+def test_right_to_left_columns_start_on_the_right() -> None:
+    left = [_line(f"left line {i} of prose", 100, 100 + 30 * i, 500) for i in range(3)]
+    right = [_line(f"right line {i} of prose", 600, 100 + 30 * i, 1000) for i in range(3)]
+    for ln in left + right:
+        ln.script = "arabic"
+    assert _texts([*left, *right]) == [ln.text for ln in right + left]
+
+
+def test_table_with_wordy_cells_is_not_split_into_columns() -> None:
+    """Cells of several words a narrow gap apart (one line height), ragged cell text: still
+    read row by row. (Wider gaps between wordy cells are taken for columns: known limit.)"""
+    rows = []
+    for r in range(4):
+        top = 100 + 40 * r
+        rows.append(_line(f"cell {r} of the first column", 100, top, 330 - 10 * (r % 2)))
+        rows.append(_line(f"cell {r} of the second one", 345, top, 520 + 50 * (r % 3)))
+    got = _texts(list(reversed(rows)))
+    assert got == [f"cell {r} of the first column cell {r} of the second one" for r in range(4)]
