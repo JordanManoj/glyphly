@@ -4,6 +4,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a3] - 2026-11-29
+
 ### Added
 
 - Script identifier: glyphly's own 1.1 MB network tells which of 25 writing systems a page's
@@ -19,6 +21,10 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   Library of Congress schema) and hOCR. `glyphly read -f pdf|alto|hocr -o FILE`;
   `glyphly.export.to_pdf / to_alto / to_hocr`.
 - Real-scan benchmark engine `tesseract` (tessdata_best, language named).
+- Head-to-head on real scans (README): 378 Wikisource pages in 34 languages, glyphly with no
+  language named vs Tesseract 5.5 with its best models and the language named. glyphly is
+  better in 13 languages, Tesseract in 11, 10 are even; mean of median character error 19.3%
+  vs 20.6%. Languages written without spaces (Chinese, Thai) are scored without spaces.
 
 ### Fixed
 
