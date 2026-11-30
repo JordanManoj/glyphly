@@ -138,9 +138,6 @@ SCRIPT_MODELS: dict[str, ModelFile] = {
         "cyrillic", "90f761b4bfcce0c8c561c0cb5c887b0971d3ec01c32164bdf7374a35b0982711", 8.1
     ),
     "greek": _v5("el", "b4368bccd557123c702b7549fee6cd1e94b581337d1c9b65310f109131542b7f", 7.8),
-    "arabic": _v5(
-        "arabic", "c1192e632d0baa9146ae5b756a0e635e3dc63c1733737ebfd1629e87144e9295", 8.0
-    ),
     "devanagari": _v5(
         "devanagari", "d6f0a906580e3fa6b324a318718f1f31f268b6ea8ef985f91c2012a37f52c91e", 7.9
     ),
@@ -186,6 +183,15 @@ SCRIPT_MODELS.update(
             "odia", "3079e88d2f4e1b2589ccf71820b0bea4c2f051c5ca1b4e3194f903fa4985d799", 34.4
         ),
     }
+)
+# glyphly's own Arabic-script line model (tools/train_lines.py: a CRNN trained on Arabic
+# and Persian Wikipedia/Wikisource text rendered in 17 fonts). On real Wikisource scans it
+# reads better than the PP-OCRv5 Arabic model, and long lines need no cutting.
+SCRIPT_MODELS["arabic"] = ModelFile(
+    "arabic_lines_v1.onnx",
+    f"{_WORDS}/arabic_lines_v1.onnx",
+    "19db411d721f7cc7cdd22496b22935e730b12ba68c8fba2d0d59c72df969ab7a",
+    14.1,
 )
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems
 # a line is in, so auto mode can pick word models and name scripts it cannot read.

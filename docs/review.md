@@ -19,8 +19,8 @@ how we know it is fixed. Re-checked at every milestone.
 | # | Weakness | Work | Done when | Status |
 | --- | --- | --- | --- | --- |
 | G1 | Reading order: two columns 69.7% CER, tables 46.9% (held-out hard suite; gleanly + Tesseract 0%) | XY-cut reading order: columns only between prose, table rows by overlap | Hard suite held-out at gleanly's level | done (2026-11-23: two columns 69.7% -> 0.0%, tables 46.9% -> 0.1%, hard mean 16.7% -> 0.1% held-out) |
-| G2 | Benchmark too easy: generated English pages, 5 fonts; glyphly scores ~0% so it cannot guide work | Real-world suite: license-clean scans, receipts, forms, phone photos, multi-column pages, a few non-English pages | Suite in bench/ with published results | todo |
-| G3 | Not compared with the strongest free and paid engines | docTR, EasyOCR, PaddleOCR, Tesseract, one paid OCR on the shared sample | Comparison table in README | todo |
+| G2 | Benchmark too easy: generated English pages, 5 fonts; glyphly scores ~0% so it cannot guide work | Real-world suite: license-clean scans, receipts, forms, phone photos, multi-column pages, a few non-English pages | Suite in bench/ with published results | done (bench/real.py: 366 human-proofread Wikisource scans, 34 languages; receipts, forms, phone photos still todo) |
+| G3 | Not compared with the strongest free and paid engines | docTR, EasyOCR, PaddleOCR, Tesseract, one paid OCR on the shared sample | Comparison table in README | partly done (Tesseract 5.5 best models on 366 real scans, README; docTR, EasyOCR, PaddleOCR, paid OCR todo) |
 | G4 | No page orientation (90/180/270 degrees), vertical or curved text | Orientation check (try rotations on a few lines, keep the most confident) | Rotated pages read like upright ones | done for 90/180/270 degrees (2026-11-24: 73-85% wrong -> 0%); vertical and curved text still todo |
 | G5 | No table structure or paragraphs in the output | Rows/cells from the ruling lines and cell alignment; paragraph blocks | Tables come out as rows of cells | todo |
 | G6 | Languages beyond English untested (the model knows 18,708 characters) | Non-English pages in the benchmark; a language note in the README | Results per script published | done v0 (2026-11-24: 20 languages / 11 scripts, mean CER 1.4%; Hebrew, Bengali unsupported; one sentence per language, real documents still to do) |
@@ -38,14 +38,14 @@ how we know it is fixed. Re-checked at every milestone.
 | --- | --- | --- | --- | --- |
 | G9 | ~3 s per page on one CPU core (gleanly + Tesseract ~1.1 s) | Batch lines across pages, use all cores, smaller detector input, quantised model | Under 1 s per page, accuracy unchanged | todo |
 | G10 | One model host (ModelScope); an outage blocks new installs | Mirror the files (GitHub Releases), try mirrors in order, same SHA-256 | Install works with ModelScope blocked | code done (own mirror via GLYPHLY_MODEL_URL, GitHub, ModelScope); GitHub copy goes live with the public release |
-| G11 | Not installable: private repo, no PyPI release, no user guide | Release workflow (trusted publishing), guide, public repo | `pip install glyphly` works for a stranger | todo |
-| G12 | gleanly still needs Tesseract for OCR | gleanly uses glyphly when installed, Tesseract stays optional | gleanly's OCR tests pass with glyphly alone | todo (after G1) |
+| G11 | Not installable: private repo, no PyPI release, no user guide | Release workflow (trusted publishing), guide, public repo | `pip install glyphly` works for a stranger | done (public repo, PyPI releases via trusted publishing) |
+| G12 | gleanly still needs Tesseract for OCR | gleanly uses glyphly when installed, Tesseract stays optional | gleanly's OCR tests pass with glyphly alone | done (gleanly[ocr] installs glyphly; Tesseract optional) |
 
 ### Ownership
 
 | # | Weakness | Work | Done when | Status |
 | --- | --- | --- | --- | --- |
-| G13 | The recognition model is PaddleOCR's, not ours | Train our own recognizer, only where the real-world suite (G2) shows the current one fails | Our model beats it held-out | todo (after G2) |
+| G13 | The recognition model is PaddleOCR's, not ours | Train our own recognizer, only where the real-world suite (G2) shows the current one fails | Our model beats it held-out | started (2026-11-30: own script identifier; own Arabic-script line model beats PP-OCRv5 on real scans, Arabic 39% -> 22%, Persian 49% -> 24%; Indian scripts and Hebrew next) |
 | G14 | One maintainer, no users | Release, share the video, collect 5-10 outside users | Issues from people other than the maintainer | todo |
 
 ## Order of work
@@ -70,3 +70,10 @@ alongside.
 - **2026-11-24:** G8. Confidence already ranked bad pages well (AUROC 0.996) but its values
   were too high on wrong-script text; long sparse lines are now scaled down, so gleanly's
   0.8 warning fires on all 14 badly misread pages and on none of the good ones.
+- **2026-11-30:** G13 started. glyphly's own Arabic-script line model (CRNN trained on
+  rendered Arabic and Persian text, 5 of 12 passes so far) replaces PP-OCRv5's: real-scan
+  median CER Arabic 39% -> 22% (Tesseract 25%), Persian 49% -> 24% (Tesseract 21%). Found
+  and fixed a benchmark flaw: the same scan listed under several titles was counted several
+  times (Persian test pages, Tamil); now counted once. Head-to-head on 366 pages: glyphly
+  better in 14 languages, Tesseract in 11, 9 even (mean 18.3% vs 18.6%). Still behind on
+  Bengali, Kannada, Punjabi, Gujarati, Marathi, Hebrew, Vietnamese and German reading order.

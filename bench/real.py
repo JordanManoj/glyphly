@@ -323,13 +323,22 @@ def blank(img: Image.Image) -> bool:
 
 
 def samples(split: str, langs: list[str] | None) -> list[dict[str, Any]]:
+    import hashlib
+
     excluded = set(json.loads(EXCLUDED.read_text("utf-8"))) if EXCLUDED.exists() else set()
-    rows = []
+    rows, seen = [], set()
     for index in sorted(DATA.glob("*/index.jsonl")):
         for line in index.read_text("utf-8").splitlines():
             row = json.loads(line)
             if row.get("rejected") or row.get("title") in excluded:
                 continue
+            # the same scan can appear under several titles (one page shared by several
+            # issues of a magazine): count it once, in the first split it appears in
+            image = index.parent / f"{row['id']}.jpg"
+            digest = hashlib.sha256(image.read_bytes()).hexdigest() if image.exists() else ""
+            if digest and digest in seen:
+                continue
+            seen.add(digest)
             if (split == "all" or row["split"] == split) and (not langs or row["lang"] in langs):
                 rows.append(row)
     return rows
@@ -397,7 +406,8 @@ def run(split: str, names: list[str], langs: list[str] | None, out: Path | None)
             print(f"{row['lang']} {row['id']} {name:12s} CER {result['cer']:6.1%} "
                   f"F1 {result['f1']:.3f} {secs:5.1f}s", file=sys.stderr, flush=True)  # fmt: skip
     keep = set(fns)
-    report([r for r in results if r["engine"] in keep and (not langs or r["lang"] in langs)])
+    pages = {(row["lang"], row["id"]) for row in samples(split, langs)}
+    report([r for r in results if r["engine"] in keep and (r["lang"], r["id"]) in pages])
 
 
 def report(results: list[dict[str, Any]]) -> None:
