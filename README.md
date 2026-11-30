@@ -99,7 +99,7 @@ by more than one point):
 | Malayalam | **23%** | 25% | 12 |
 | Marathi | 11% | **7.6%** | 12 |
 | Odia | **35%** | 43% | 12 |
-| Persian | 24% | **21%** | 9 |
+| Persian | 27% | **21%** | 9 |
 | Polish | **2.7%** | 17% | 12 |
 | Portuguese | 2.3% | 2.5% | 12 |
 | Punjabi | 26% | **9.0%** | 12 |
@@ -115,10 +115,10 @@ by more than one point):
 | Vietnamese | 18% | **7.7%** | 12 |
 
 **glyphly is better in 14 languages, Tesseract in 11, and 9 are even**; the mean of
-the medians is 18.3% for glyphly and 18.6% for Tesseract, at about 6 seconds
+the medians is 18.4% for glyphly and 18.6% for Tesseract, at about 6 seconds
 a page each on a laptop CPU. Arabic and Persian are read by glyphly's own print-trained line
-model (median error 39% -> 22% for Arabic and 49% -> 24% for Persian against the scene-text
-model it replaces; still in training). Where Tesseract leads, the reasons differ: for
+model (median error 39% -> 22% for Arabic and 49% -> 27% for Persian against the scene-text
+model it replaces; on Persian it finds more words than Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for
 several Indian scripts (Bengali, Kannada, Punjabi, Gujarati, Marathi) its models were trained
 on printed books, while glyphly's come from scene-text photos (glyphly's own print-trained
 models for them are next); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
@@ -152,10 +152,10 @@ character error rate:
 | Greek, Thai, Tamil | el, th, ta | 0% |
 | Cyrillic | Russian, Ukrainian | 5.0%, 1.2% |
 | Devanagari, Telugu | Hindi, Telugu | 1.4%, 4.2% |
-| Arabic script | Arabic, Persian | 6.7%, 6.3% |
+| Arabic script | Arabic, Persian | 0%, 1.6% |
 | **Not supported yet** | Hebrew, Armenian, Georgian (no open model yet) | 83% (Hebrew) |
 
-Average over the 20 languages measured this way: 1.5%. One sentence per language is a
+Average over the 20 languages measured this way: 0.9%. One sentence per language is a
 smoke test, not a full benchmark.
 
 **Indian scripts read word by word (new in 0.2).** Malayalam, Bengali, Assamese, Kannada,
