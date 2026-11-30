@@ -227,7 +227,8 @@ def main(script: str, epochs: int = 12, batch_size: int = 24) -> None:
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5.0)
             opt.step()
-            sched.step()
+            if sched.last_epoch + 1 < sched.total_steps:  # a resumed run can be a step over
+                sched.step()
             total += float(loss.detach()) * len(batch)
             n += len(batch)
             if b % 100 == 0:
