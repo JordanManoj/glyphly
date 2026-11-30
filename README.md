@@ -72,14 +72,14 @@ follow below. A comparison with docTR, EasyOCR, PaddleOCR and a paid OCR service
 ### Real scans: glyphly vs Tesseract
 
 Real scanned book and document pages from Wikisource, each with text proofread by people
-(`bench/real.py`), 378 pages in 34 languages. glyphly runs in auto mode with **no language
+(`bench/real.py`), 366 pages in 34 languages (a scan that appears under several titles is counted once). glyphly runs in auto mode with **no language
 named**; Tesseract 5.5 gets its most accurate models (`tessdata_best`) and the language named,
 as it requires. Median character error per page, lower is better (bold: clearly better,
 by more than one point):
 
 | Language | glyphly | Tesseract | Pages |
 | --- | --- | --- | --- |
-| Arabic | 39% | **25%** | 12 |
+| Arabic | **22%** | 25% | 12 |
 | Assamese | 13% | 14% | 12 |
 | Belarusian | **6.4%** | 14% | 12 |
 | Bengali | 11% | **6.4%** | 12 |
@@ -99,7 +99,7 @@ by more than one point):
 | Malayalam | **23%** | 25% | 12 |
 | Marathi | 11% | **7.6%** | 12 |
 | Odia | **35%** | 43% | 12 |
-| Persian | 49% | 49% | 12 |
+| Persian | 24% | **21%** | 9 |
 | Polish | **2.7%** | 17% | 12 |
 | Portuguese | 2.3% | 2.5% | 12 |
 | Punjabi | 26% | **9.0%** | 12 |
@@ -108,18 +108,20 @@ by more than one point):
 | Serbian | 2.6% | 2.9% | 1 |
 | Spanish | **6.5%** | 7.7% | 12 |
 | Swedish | 1.6% | 1.3% | 7 |
-| Tamil | **5.7%** | 55% | 12 |
+| Tamil | **12%** | 16% | 3 |
 | Telugu | **23%** | 28% | 12 |
 | Thai | **20%** | 32% | 12 |
 | Ukrainian | **8.4%** | 19% | 12 |
 | Vietnamese | 18% | **7.7%** | 12 |
 
-**glyphly is better in 13 languages, Tesseract in 11, and 10 are even**; the mean of
-the medians is 19.3% for glyphly and 20.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Where Tesseract leads, the reasons differ: for Arabic and
+**glyphly is better in 14 languages, Tesseract in 11, and 9 are even**; the mean of
+the medians is 18.3% for glyphly and 18.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Arabic and Persian are read by glyphly's own print-trained line
+model (median error 39% -> 22% for Arabic and 49% -> 24% for Persian against the scene-text
+model it replaces; still in training). Where Tesseract leads, the reasons differ: for
 several Indian scripts (Bengali, Kannada, Punjabi, Gujarati, Marathi) its models were trained
 on printed books, while glyphly's come from scene-text photos (glyphly's own print-trained
-models are next); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
+models for them are next); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
 pages whose reading order glyphly still partly mixes up (word for word it reads them as well
 as Tesseract: word F1 0.75 vs 0.74), plus a handwritten diary neither engine reads;
 Vietnamese is still to be investigated; English and Greek are close. Chinese and Thai are
@@ -132,7 +134,7 @@ Serbian have only a few validated pages. Reproduce: `python -m bench.real fetch`
 
 `glyphly.read()` works out the script by itself: Latin-script languages, Chinese and
 Japanese are read by the default model; lines that look misread are re-read with the
-matching script model (downloaded the first time a page needs it, about 8 MB each, checked
+matching script model (downloaded the first time a page needs it, 8 to 14 MB each, checked
 by SHA-256), right-to-left lines are put in reading order, and numbers skipped by the
 Arabic-script model are read back in. Or choose: `Reader(lang="ru")`,
 `Reader(lang=["hi", "en"])`, `glyphly read scan.png --lang ar`; `glyphly download --all`
@@ -150,10 +152,10 @@ character error rate:
 | Greek, Thai, Tamil | el, th, ta | 0% |
 | Cyrillic | Russian, Ukrainian | 5.0%, 1.2% |
 | Devanagari, Telugu | Hindi, Telugu | 1.4%, 4.2% |
-| Arabic script | Arabic, Persian | 5.3%, 6.3% |
+| Arabic script | Arabic, Persian | 6.7%, 6.3% |
 | **Not supported yet** | Hebrew, Armenian, Georgian (no open model yet) | 83% (Hebrew) |
 
-Average over the 20 languages measured this way: 1.4%. One sentence per language is a
+Average over the 20 languages measured this way: 1.5%. One sentence per language is a
 smoke test, not a full benchmark.
 
 **Indian scripts read word by word (new in 0.2).** Malayalam, Bengali, Assamese, Kannada,

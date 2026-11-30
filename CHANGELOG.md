@@ -4,6 +4,24 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a4] - 2026-11-30
+
+### Added
+
+- glyphly's own Arabic-script line model (`arabic_lines_v1.onnx`, 14 MB), trained for print
+  on Arabic and Persian Wikipedia and Wikisource text rendered in 17 fonts
+  (`tools/line_data.py`, `tools/render_lines.mjs`, `tools/train_lines.py`). It replaces the
+  PP-OCRv5 Arabic model. On real Wikisource scans, median character error: Arabic 39% -> 22%
+  (Tesseract 25%), Persian 49% -> 24% (Tesseract 21%). The model is still in training
+  (5 of 12 passes); later passes will replace it.
+
+### Changed
+
+- Long Arabic-script lines are no longer read in pieces (the new model reads them whole).
+- Real-scan benchmark: a scan that appears under several titles (one page shared by several
+  issues of a magazine) is counted once. 366 pages; glyphly is better in 14 languages,
+  Tesseract in 11, 9 are even; mean of median character error 18.3% vs 18.6%.
+
 ## [0.2.0a3] - 2026-11-29
 
 ### Added

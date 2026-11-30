@@ -14,7 +14,7 @@ import numpy as np
 from glyphly import models, scriptid
 from glyphly.detect import MAX_SIDE, TextBox, detect
 from glyphly.layout import reading_order
-from glyphly.recognize import Decoded, Span, charset, recognize, recognize_long, word_spans
+from glyphly.recognize import Decoded, Span, charset, recognize, word_spans
 from glyphly.types import Box, Line, Page, Word
 from glyphly.words import WordModel, is_word_model, recognize_words
 
@@ -89,18 +89,12 @@ def _word_box(box: TextBox, span: Span) -> Box:
 ReadFn = Callable[[list[np.ndarray]], list[tuple[Decoded, float]]]
 
 
-# script models whose long lines are read in pieces (see recognize.LINE_ASPECT)
-CUT_LONG_LINES = {"arabic"}
-
-
-def _reader(session: Any, script: str = "") -> ReadFn:
+def _reader(session: Any) -> ReadFn:
     """Line crops -> readings, for a line recognizer (CTC) or a word recognizer (PARSeq)."""
     if is_word_model(session):
         model = WordModel(session)
         return lambda crops: recognize_words(model, crops)
     chars = charset(session)
-    if script in CUT_LONG_LINES:
-        return lambda crops: recognize_long(session, chars, crops)
     return lambda crops: recognize(session, chars, crops)
 
 
@@ -309,7 +303,7 @@ class Reader:
                     raise
                 self._missing.add(script)
                 return None
-            self._scripts[script] = _reader(_session(path), script)
+            self._scripts[script] = _reader(_session(path))
         return self._scripts[script]
 
     def _identify(self, crops: list[np.ndarray]) -> list[tuple[str, float]]:
