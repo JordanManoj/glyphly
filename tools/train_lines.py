@@ -38,6 +38,8 @@ HEIGHT = 48
 MAX_W = 1600
 MIN_COUNT = 5  # characters seen fewer times are left out (lines holding them are skipped)
 RTL = {"arabic"}
+# a CUDA graphics card when there is one (e.g. a free Kaggle or Colab notebook), else the CPU
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
 def to_input(img: Image.Image) -> np.ndarray:
@@ -191,7 +193,8 @@ def main(script: str, epochs: int = 12, batch_size: int = 24) -> None:
     val, train = items[:n_val], items[n_val:]
     print(f"{len(chars)} characters, {len(train)} train lines, {len(val)} val", flush=True)
 
-    model = LineNet(len(alphabet))
+    model = LineNet(len(alphabet)).to(DEVICE)
+    print(f"training on {DEVICE}", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     steps_per_epoch = len(batches(train, batch_size, random.Random(0)))
     sched = torch.optim.lr_scheduler.OneCycleLR(
@@ -201,7 +204,7 @@ def main(script: str, epochs: int = 12, batch_size: int = 24) -> None:
     ckpt = DATA / f"{script}_lines.ckpt"
     start, skip = 0, 0
     if ckpt.exists():
-        st = torch.load(ckpt, weights_only=False)
+        st = torch.load(ckpt, map_location=DEVICE, weights_only=False)
         if st["alphabet"] == alphabet:
             model.load_state_dict(st["model"])
             opt.load_state_dict(st["opt"])
@@ -216,9 +219,10 @@ def main(script: str, epochs: int = 12, batch_size: int = 24) -> None:
             if b < skip:  # resumed mid-epoch: these batches were done
                 continue
             x, targets, steps = collate(batch, index, erng)
-            logp = model.logits(x).log_softmax(-1).transpose(0, 1)  # (T, B, C)
-            tl = torch.tensor([len(t) for t in targets])
-            loss = ctc(logp, torch.cat(targets), steps.clamp(max=logp.shape[0]), tl)
+            logp = model.logits(x.to(DEVICE)).log_softmax(-1).transpose(0, 1)  # (T, B, C)
+            tl = torch.tensor([len(t) for t in targets], device=DEVICE)
+            steps = steps.clamp(max=logp.shape[0]).to(DEVICE)
+            loss = ctc(logp, torch.cat(targets).to(DEVICE), steps, tl)
             opt.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -241,7 +245,7 @@ def main(script: str, epochs: int = 12, batch_size: int = 24) -> None:
         with torch.no_grad():
             for batch in [val[i : i + 32] for i in range(0, len(val), 32)]:
                 x, _, steps = collate(batch, index, None)
-                probs = model(x)
+                probs = model(x.to(DEVICE)).cpu()
                 for k, (_, t) in enumerate(batch):
                     errs.append(cer(greedy(probs[k, : int(steps[k])], alphabet), t))
         print(
@@ -253,7 +257,7 @@ def main(script: str, epochs: int = 12, batch_size: int = 24) -> None:
                     "alphabet": alphabet}, ckpt)  # fmt: skip
 
     out = DATA / f"{script}_lines.onnx"
-    model.eval()
+    model = model.cpu().eval()
     torch.onnx.export(
         model, (torch.zeros(1, 3, HEIGHT, 320),), str(out), dynamo=False, opset_version=17,
         input_names=["x"], output_names=["probs"],
