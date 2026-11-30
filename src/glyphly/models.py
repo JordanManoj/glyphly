@@ -184,13 +184,13 @@ SCRIPT_MODELS.update(
         ),
     }
 )
-# glyphly's own Arabic-script line model (tools/train_lines.py: a CRNN trained on Arabic
-# and Persian Wikipedia/Wikisource text rendered in 17 fonts). On real Wikisource scans it
-# reads better than the PP-OCRv5 Arabic model, and long lines need no cutting.
+# glyphly's own Arabic-script line model (tools/train_lines.py: a CRNN trained for 12 passes
+# on Arabic and Persian Wikipedia/Wikisource text rendered in 17 fonts). On real Wikisource
+# scans it reads better than the PP-OCRv5 Arabic model, and long lines need no cutting.
 SCRIPT_MODELS["arabic"] = ModelFile(
-    "arabic_lines_v1.onnx",
-    f"{_WORDS}/arabic_lines_v1.onnx",
-    "19db411d721f7cc7cdd22496b22935e730b12ba68c8fba2d0d59c72df969ab7a",
+    "arabic_lines_v2.onnx",
+    f"{_WORDS}/arabic_lines_v2.onnx",
+    "08e9db5fe8b84babf6b91c2f468016fbc734be7e7346cb6d714e5e6d8897a6b8",
     14.1,
 )
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems

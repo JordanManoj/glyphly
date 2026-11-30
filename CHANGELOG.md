@@ -4,6 +4,17 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a5] - 2026-11-30
+
+### Changed
+
+- The Arabic-script line model is fully trained (12 passes, on a free cloud GPU;
+  `tools/train_lines_gpu.ipynb`): `arabic_lines_v2.onnx`. Against 0.2.0a4 on the 21 real
+  Arabic and Persian scans it reads 17 pages better; word F1 Arabic 0.33 -> 0.38, Persian
+  0.49 -> 0.55 (Tesseract 0.40 and 0.53); mean character error 30.8% -> 29.4% (Arabic) and
+  28.4% -> 27.7% (Persian). The Persian median moves 24% -> 27% (one middle page got worse).
+- `tools/train_lines.py` trains on a CUDA GPU when there is one.
+
 ## [0.2.0a4] - 2026-11-30
 
 ### Added

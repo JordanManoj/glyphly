@@ -77,3 +77,7 @@ alongside.
   times (Persian test pages, Tamil); now counted once. Head-to-head on 366 pages: glyphly
   better in 14 languages, Tesseract in 11, 9 even (mean 18.3% vs 18.6%). Still behind on
   Bengali, Kannada, Punjabi, Gujarati, Marathi, Hebrew, Vietnamese and German reading order.
+- **2026-11-30 (later):** training moved to a free Kaggle GPU: 7 passes in 13 minutes (days
+  on the laptop CPU). The fully trained Arabic-script model reads 17 of 21 real pages better
+  than the half-trained one; Persian word F1 0.55 now beats Tesseract (0.53), Arabic word
+  F1 0.38 is still below it (0.40). Next: the same pipeline for the Indian scripts and Hebrew.
