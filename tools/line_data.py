@@ -36,6 +36,12 @@ SCRIPTS: dict[str, dict] = {
         "rtl": True,
         "digits": {"ar": "٠١٢٣٤٥٦٧٨٩", "fa": "۰۱۲۳۴۵۶۷۸۹"},
     },
+    "punjabi": {
+        "sources": [("wikipedia", "pa", 8000), ("pages", "pa", 5000)],
+        "system_fonts": ["Nirmala UI"],
+        "rtl": False,
+        "digits": {"pa": "੦੧੨੩੪੫੬੭੮੯"},
+    },
 }  # fmt: skip
 
 
@@ -88,6 +94,50 @@ def fetch(site: str, lang: str, want: int) -> list[str]:
     return out[:want]
 
 
+def _plain(wikitext: str) -> str:
+    """Proofread page wikitext -> plain text (header/footer, templates and tags dropped)."""
+    t = re.sub(r"<noinclude>.*?</noinclude>", "", wikitext, flags=re.S)
+    for _ in range(3):
+        t = re.sub(r"\{\{[^{}]*\}\}", "", t)
+    t = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", t)
+    t = re.sub(r"<ref[^>]*>.*?</ref>|<[^>]+>|'{2,}|^[:;*#]+", "", t, flags=re.S | re.M)
+    return t.replace(chr(0xFEFF), "")
+
+
+def book_pages(lang: str, want: int) -> list[str]:
+    """Proofread book pages (Wikisource's Page namespace), skipping every book with a page
+    in the real-scan benchmark (bench/real.py), so its test pages stay unseen."""
+    bench = DATA.parent / "real" / lang / "index.jsonl"
+    skip = (
+        {json.loads(x).get("file") for x in bench.read_text("utf-8").splitlines()}
+        if bench.exists()
+        else set()
+    )
+    out: list[str] = []
+    tries = 0
+    while len(out) < want and tries < 600:
+        tries += 1
+        q = urllib.parse.urlencode({
+            "action": "query", "format": "json", "generator": "random", "grnnamespace": 250,
+            "grnlimit": 20, "prop": "revisions", "rvprop": "content", "rvslots": "main",
+        })  # fmt: skip
+        try:
+            pages = json.loads(_get(f"https://{lang}.wikisource.org/w/api.php?{q}"))
+        except OSError as exc:
+            print(f"{lang}.wikisource pages: {exc}", file=sys.stderr)
+            time.sleep(5)
+            continue
+        for page in pages.get("query", {}).get("pages", {}).values():
+            book = page["title"].split(":", 1)[-1].rsplit("/", 1)[0]
+            wikitext = page.get("revisions", [{}])[0].get("slots", {}).get("main", {}).get("*", "")
+            level = re.search(r'pagequality level="(\d)"', wikitext)
+            if book in skip or not level or int(level.group(1)) < 3:  # proofread pages only
+                continue
+            out += _pieces(unicodedata.normalize("NFC", _plain(wikitext)))
+        time.sleep(0.5)
+    return out[:want]
+
+
 def text(script: str) -> None:
     out = DATA / "text"
     out.mkdir(parents=True, exist_ok=True)
@@ -95,7 +145,7 @@ def text(script: str) -> None:
         path = out / f"{script}.{site}.{lang}.json"
         if path.exists():
             continue
-        got = fetch(site, lang, want)
+        got = book_pages(lang, want) if site == "pages" else fetch(site, lang, want)
         path.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
         print(f"{script} {site}/{lang}: {len(got)} lines", file=sys.stderr)
 
