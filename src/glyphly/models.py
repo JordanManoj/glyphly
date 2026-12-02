@@ -164,9 +164,6 @@ SCRIPT_MODELS.update(
         "malayalam": _parseq(
             "malayalam", "2fde548175a6b8b0af601e6a1a95990f05e04ab37cfbbff4377a8289795f4a77", 34.5
         ),
-        "bengali": _parseq(
-            "bengali", "6ce327105e679ef69c7d7d8b4af76cf223b9546ccee7c2363c267d28c8bf7b1c", 34.5
-        ),
         "assamese": _parseq(
             "assamese", "c6a3687f81319e6d26e1abdaecfcda9bfdd8c8439cb0db578cbcfdf9e9640d9a", 34.5
         ),
@@ -202,6 +199,14 @@ SCRIPT_MODELS["gujarati"] = ModelFile(
     "gujarati_lines_v1.onnx",
     f"{_WORDS}/gujarati_lines_v1.onnx",
     "829e7057df24c7f96d493bd4a383df998ebc0029ee1706bf0799bab535445376",
+    14.1,
+)
+# glyphly's own Bengali line model, trained the same way in 11 fonts. On real scans it
+# replaced the IndicPhotoOCR word model: median CER 11% -> 7.9%. Assamese keeps its word model.
+SCRIPT_MODELS["bengali"] = ModelFile(
+    "bengali_lines_v1.onnx",
+    f"{_WORDS}/bengali_lines_v1.onnx",
+    "843716befc08ac94d42567f349dfdb17d63b9c60f98da1753c65d37510ade608",
     14.1,
 )
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems

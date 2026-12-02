@@ -4,6 +4,20 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a8] - 2026-12-02
+
+### Changed
+
+- Bengali is read by glyphly's own line model (`bengali_lines_v1.onnx`, 14 MB instead of
+  the 34 MB word model), trained like the others in 11 fonts. Real scans (12 pages): median
+  character error 11% -> 7.9%, mean 15.6% -> 11.5%, word F1 0.67 -> 0.78 (Tesseract 6.4%,
+  0.83). Old justified type with wide word gaps still gets stray quote marks.
+- Assamese shares the Bengali script: auto mode now asks the Assamese model which letters it
+  sees, and a page where Assamese-only ৰ and ৱ outnumber র is read as Assamese (without
+  this, the Bengali model took over Assamese pages: median 12.7% -> 16.7%). Assamese is now
+  12.5% (Tesseract 13.6%). 366-page re-run: no other page moved; glyphly better in 15
+  languages, Tesseract in 11, 8 even; mean of the medians 17.7% (Tesseract 18.6%).
+
 ## [0.2.0a7] - 2026-12-02
 
 ### Changed
