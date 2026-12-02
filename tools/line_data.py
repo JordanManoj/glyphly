@@ -42,6 +42,12 @@ SCRIPTS: dict[str, dict] = {
         "rtl": False,
         "digits": {"pa": "੦੧੨੩੪੫੬੭੮੯"},
     },
+    "gujarati": {
+        "sources": [("wikipedia", "gu", 7000), ("pages", "gu", 5000)],
+        "system_fonts": ["Nirmala UI"],
+        "rtl": False,
+        "digits": {"gu": "૦૧૨૩૪૫૬૭૮૯"},
+    },
 }  # fmt: skip
 
 
