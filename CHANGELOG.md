@@ -4,6 +4,18 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a6] - 2026-12-02
+
+### Changed
+
+- Punjabi (Gurmukhi) is read by glyphly's own line model (`punjabi_lines_v1.onnx`, 14 MB
+  instead of the 34 MB word model), trained on Punjabi Wikipedia and proofread Wikisource
+  book pages in 9 fonts (books in the real-scan benchmark left out). Real scans: median
+  character error 26% -> 13%, word F1 0.29 -> 0.71 (Tesseract 9.0%, 0.79); 11 of 12 pages
+  better. Every other language unchanged on the 366-page benchmark except three pages that
+  were already misread (two Korean, one Chinese). Mean of the medians 18.0% (Tesseract 18.6%).
+- `tools/line_data.py` takes proofread Wikisource book pages, skipping benchmark books.
+
 ## [0.2.0a5] - 2026-11-30
 
 ### Changed

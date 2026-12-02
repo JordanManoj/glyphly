@@ -81,3 +81,7 @@ alongside.
   on the laptop CPU). The fully trained Arabic-script model reads 17 of 21 real pages better
   than the half-trained one; Persian word F1 0.55 now beats Tesseract (0.53), Arabic word
   F1 0.38 is still below it (0.40). Next: the same pipeline for the Indian scripts and Hebrew.
+- **2026-12-02:** own Punjabi line model (Kaggle GPU, 12 passes): real-scan median CER 26% ->
+  13%, word F1 0.29 -> 0.71; Tesseract still ahead (9.0%, 0.79). Full 366-page re-run: no
+  other language moved; three already-misread pages (two Korean, one Chinese) got worse,
+  because the Punjabi model is now tried on unclear lines of any page. Mean 18.0% vs 18.6%.
