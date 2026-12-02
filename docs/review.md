@@ -91,3 +91,9 @@ alongside.
   New guard: a line model is not tried on a page the script identifier gives its script
   under 1%. Full re-run: no page worse. Mean 17.8% vs 18.6%. Still behind on Bengali,
   Kannada, Punjabi, Gujarati, Marathi, Hebrew, Vietnamese and German reading order.
+- **2026-12-02 (evening):** own Bengali line model: median CER 11% -> 7.9%, word F1 0.67 ->
+  0.78 (Tesseract 6.4%, 0.83); 5 of 12 pages got somewhat worse (stray quote marks in the
+  wide gaps of justified old type: train with wider spacing next). The full re-run caught
+  Assamese falling 12.7% -> 16.7% (same script, the Bengali model took over); fixed with a
+  letter check (ৰ/ৱ vs র), Assamese now 12.5% and ahead of Tesseract. 15 better, 11 worse,
+  8 even; mean 17.7% vs 18.6%.

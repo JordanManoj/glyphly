@@ -184,6 +184,11 @@ PAGE_SCRIPT_KEEP = 0.1
 # Even when the identifier is unsure, a script below this share is not on the page: its
 # line model is not tried (the Gujarati model won 2 lines of a Tamil page it gave 0.3%).
 PAGE_SCRIPT_NONE = 0.01
+# Languages sharing a script with another model: (that model, letters only this language
+# uses, the letter the other language writes instead). The Bengali line model reads Assamese
+# pages confidently but cannot write ৰ or ৱ. The Assamese model's reading decides: on real
+# scans ৰ/ৱ are 76-95% of ৰ, ৱ and র on Assamese pages and 0-23% on Bengali ones.
+SHARED_SCRIPT = {"assamese": ("bengali", "ৰৱ", "র")}
 
 
 def _mean(dec: Decoded) -> float:
@@ -429,6 +434,22 @@ class Reader:
                 if script:
                     wins[script] = wins.get(script, 0) + 1
             top = sorted(wins, key=lambda k: -wins[k])[:2]
+            for lang, (sibling, marks, other) in SHARED_SCRIPT.items():
+                # a line model can out-read its script sibling's word model; letters only
+                # the sibling's language uses tell which language the page is in
+                if sibling not in top:
+                    continue
+                if lang in self.wanted:
+                    is_lang = sibling not in self.wanted
+                elif lang in page_words and (model := self._script(lang)) is not None:
+                    probe = model([crops[i] for i in sample[:WORD_PROBE_LINES]])
+                    text = "".join(c for dec, _ in probe for c in dec.chars)
+                    own = sum(text.count(c) for c in marks)
+                    is_lang = own > text.count(other)
+                else:
+                    continue
+                if is_lang:
+                    top = list(dict.fromkeys(lang if k == sibling else k for k in top))
             candidates = sorted(set(candidates) | set(top))
             # word models are large: keep only those this page uses
             for script in models.WORD_SCRIPTS - set(candidates):

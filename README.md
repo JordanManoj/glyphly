@@ -80,9 +80,9 @@ by more than one point):
 | Language | glyphly | Tesseract | Pages |
 | --- | --- | --- | --- |
 | Arabic | **22%** | 25% | 12 |
-| Assamese | 13% | 14% | 12 |
+| Assamese | **13%** | 14% | 12 |
 | Belarusian | **6.4%** | 14% | 12 |
-| Bengali | 11% | **6.4%** | 12 |
+| Bengali | 7.9% | **6.4%** | 12 |
 | Chinese | **3.2%** | 20% | 12 |
 | Dutch | 2.2% | 2.2% | 7 |
 | English | 3.6% | **2.2%** | 12 |
@@ -114,11 +114,12 @@ by more than one point):
 | Ukrainian | **8.4%** | 19% | 12 |
 | Vietnamese | 18% | **7.7%** | 12 |
 
-**glyphly is better in 14 languages, Tesseract in 11, and 9 are even**; the mean of
-the medians is 17.8% for glyphly and 18.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Arabic, Persian, Punjabi and Gujarati are read by glyphly's own
+**glyphly is better in 15 languages, Tesseract in 11, and 8 are even**; the mean of
+the medians is 17.7% for glyphly and 18.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati and Bengali are read by glyphly's own
 print-trained line models (median error against the scene-text models they replace: Arabic
-39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%; on Persian glyphly finds more words than
+39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%, Bengali
+11% -> 7.9%; on Persian glyphly finds more words than
 Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
 Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
 books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
@@ -159,8 +160,8 @@ character error rate:
 Average over the 20 languages measured this way: 0.9%. One sentence per language is a
 smoke test, not a full benchmark.
 
-**Indian scripts read word by word (new in 0.2).** Malayalam, Bengali, Assamese, Kannada
-and Odia have no open line recognizer, so glyphly cuts each
+**Indian scripts read word by word (new in 0.2).** Malayalam, Assamese, Kannada and
+Odia have no open line recognizer, so glyphly cuts each
 line into words and reads them with IndicPhotoOCR's word recognizers (converted to ONNX,
 about 35 MB each, downloaded on first use). Auto mode finds them by itself with
 **glyphly's own script identifier** (below); naming the language (`Reader(lang="ml")`,
@@ -170,7 +171,7 @@ character error:
 
 | Language | Before (0.1) | glyphly 0.2 |
 | --- | --- | --- |
-| Bengali | 87% | 12% |
+| Bengali | 87% | 12% (7.9% with glyphly's own line model, 0.2.0a8) |
 | Assamese | not readable | 14% |
 | Malayalam (many 18th-19th century books) | 92% | 26% |
 | Punjabi | not readable | 28% (13% with glyphly's own line model, 0.2.0a6) |
