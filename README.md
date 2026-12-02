@@ -102,7 +102,7 @@ by more than one point):
 | Persian | 27% | **21%** | 9 |
 | Polish | **2.7%** | 17% | 12 |
 | Portuguese | 2.3% | 2.5% | 12 |
-| Punjabi | 26% | **9.0%** | 12 |
+| Punjabi | 13% | **9.0%** | 12 |
 | Russian | 7.3% | 7.7% | 12 |
 | Sanskrit | **21%** | 24% | 12 |
 | Serbian | 2.6% | 2.9% | 1 |
@@ -115,13 +115,14 @@ by more than one point):
 | Vietnamese | 18% | **7.7%** | 12 |
 
 **glyphly is better in 14 languages, Tesseract in 11, and 9 are even**; the mean of
-the medians is 18.4% for glyphly and 18.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Arabic and Persian are read by glyphly's own print-trained line
-model (median error 39% -> 22% for Arabic and 49% -> 27% for Persian against the scene-text
-model it replaces; on Persian it finds more words than Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for
-several Indian scripts (Bengali, Kannada, Punjabi, Gujarati, Marathi) its models were trained
-on printed books, while glyphly's come from scene-text photos (glyphly's own print-trained
-models for them are next); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
+the medians is 18.0% for glyphly and 18.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Arabic, Persian and Punjabi are read by glyphly's own
+print-trained line models (median error against the scene-text models they replace: Arabic
+39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%; on Persian glyphly finds more words than
+Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
+Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
+books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
+them are next; Punjabi, the first, closed most of its gap); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
 pages whose reading order glyphly still partly mixes up (word for word it reads them as well
 as Tesseract: word F1 0.75 vs 0.74), plus a handwritten diary neither engine reads;
 Vietnamese is still to be investigated; English and Greek are close. Chinese and Thai are
@@ -159,7 +160,7 @@ Average over the 20 languages measured this way: 0.9%. One sentence per language
 smoke test, not a full benchmark.
 
 **Indian scripts read word by word (new in 0.2).** Malayalam, Bengali, Assamese, Kannada,
-Gujarati, Gurmukhi (Punjabi) and Odia have no open line recognizer, so glyphly cuts each
+Gujarati and Odia have no open line recognizer, so glyphly cuts each
 line into words and reads them with IndicPhotoOCR's word recognizers (converted to ONNX,
 about 35 MB each, downloaded on first use). Auto mode finds them by itself with
 **glyphly's own script identifier** (below); naming the language (`Reader(lang="ml")`,
@@ -172,7 +173,7 @@ character error:
 | Bengali | 87% | 12% |
 | Assamese | not readable | 14% |
 | Malayalam (many 18th-19th century books) | 92% | 26% |
-| Punjabi | not readable | 28% |
+| Punjabi | not readable | 28% (13% with glyphly's own line model, 0.2.0a6) |
 
 Real scans are much harder than drawn text (old typefaces, worn paper, page furniture the
 transcriptions leave out), so these numbers are not comparable with the table above.
@@ -194,7 +195,9 @@ real scanned pages it never saw in training it names the script correctly 94.2% 
 - [x] Held-out and hard-suite results; two-column reading order; table rows
 - [x] 20 languages in 11 scripts, detected automatically
 - [x] Seven more Indian scripts (Malayalam, Bengali, Assamese, Kannada, Gujarati,
-      Gurmukhi, Odia), read word by word
+      Gurmukhi, Odia)
+- [x] glyphly's own print-trained line models: Arabic script (Arabic, Persian), Gurmukhi
+      (Punjabi); trained on a free cloud GPU (`tools/train_lines_gpu.ipynb`)
 - [x] Page orientation (sideways, upside down); real-scan benchmark in 34 languages
 - [x] Released on PyPI; [gleanly](https://github.com/JordanManoj/gleanly)'s OCR engine
 - [x] Script identifier (glyphly's own model): Indian scripts without naming the language

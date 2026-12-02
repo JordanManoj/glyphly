@@ -176,9 +176,6 @@ SCRIPT_MODELS.update(
         "gujarati": _parseq(
             "gujarati", "53379257d569c34ce6cca09243dc0905efd513649e24b922c35ceda2d6d61928", 34.4
         ),
-        "gurmukhi": _parseq(
-            "punjabi", "4c2230ecf6fb3ba740f9f74478b8a9e9d0c7d88e28f51f3f22aa1157eb7a2cd5", 34.4
-        ),
         "odia": _parseq(
             "odia", "3079e88d2f4e1b2589ccf71820b0bea4c2f051c5ca1b4e3194f903fa4985d799", 34.4
         ),
@@ -191,6 +188,15 @@ SCRIPT_MODELS["arabic"] = ModelFile(
     "arabic_lines_v2.onnx",
     f"{_WORDS}/arabic_lines_v2.onnx",
     "08e9db5fe8b84babf6b91c2f468016fbc734be7e7346cb6d714e5e6d8897a6b8",
+    14.1,
+)
+# glyphly's own Gurmukhi (Punjabi) line model, trained the same way on Punjabi Wikipedia and
+# proofread Wikisource book pages (books in the real-scan benchmark left out) in 9 fonts.
+# On real scans it replaced the IndicPhotoOCR word model: median CER 26% -> 13%.
+SCRIPT_MODELS["gurmukhi"] = ModelFile(
+    "punjabi_lines_v1.onnx",
+    f"{_WORDS}/punjabi_lines_v1.onnx",
+    "3b759aaa6d5d955ee52547e91eb68099115361e4eefcd164839249e9b636851b",
     14.1,
 )
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems
