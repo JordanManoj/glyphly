@@ -52,7 +52,7 @@ for (const file of readdirSync(jobs).filter(f => f.endsWith(".json")).sort()) {
   const body = lines.map((l, i) => {
     const fam = l.kind === "file" ? `'F_${l.font.replace(/\W/g, "_")}'` : `'${l.font}'`;
     return `<div class="l" dir="${l.rtl ? "rtl" : "ltr"}"><span id="s${i}" style="font-family:${fam},serif;` +
-      `font-size:${l.size}px;font-weight:${l.weight}">${esc(l.text)}</span></div>`;
+      `font-size:${l.size}px;font-weight:${l.weight};word-spacing:${l.spacing || 0}em">${esc(l.text)}</span></div>`;
   }).join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>${fontFaces}
     html,body{margin:0;background:#fff;color:#111} body{padding:20px 40px;width:1900px}

@@ -54,6 +54,12 @@ SCRIPTS: dict[str, dict] = {
         "rtl": False,
         "digits": {"bn": "০১২৩৪৫৬৭৮৯"},
     },
+    "kannada": {
+        "sources": [("wikipedia", "kn", 8000), ("pages", "kn", 5000)],
+        "system_fonts": ["Nirmala UI"],
+        "rtl": False,
+        "digits": {"kn": "೦೧೨೩೪೫೬೭೮೯"},
+    },
 }  # fmt: skip
 
 
@@ -181,6 +187,8 @@ def plan(script: str, per_page: int = 28) -> None:
         jobs.append({
             "text": s, "kind": kind, "font": fam, "size": rng.choice([22, 26, 30, 34, 40]),
             "weight": rng.choice([400, 400, 400, 700]), "rtl": cfg["rtl"],
+            # justified old type has wide word gaps (stray marks were read in them)
+            "spacing": rng.choice([0, 0, 0, 0, 0.3, 0.6, 1.0]),
         })  # fmt: skip
     out = DATA / "jobs" / script
     out.mkdir(parents=True, exist_ok=True)
