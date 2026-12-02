@@ -173,9 +173,6 @@ SCRIPT_MODELS.update(
         "kannada": _parseq(
             "kannada", "08549f036b552bf100e8232f7c2ff4281020d06fa731d3684a7f3c0aa63d7ed4", 34.4
         ),
-        "gujarati": _parseq(
-            "gujarati", "53379257d569c34ce6cca09243dc0905efd513649e24b922c35ceda2d6d61928", 34.4
-        ),
         "odia": _parseq(
             "odia", "3079e88d2f4e1b2589ccf71820b0bea4c2f051c5ca1b4e3194f903fa4985d799", 34.4
         ),
@@ -197,6 +194,14 @@ SCRIPT_MODELS["gurmukhi"] = ModelFile(
     "punjabi_lines_v1.onnx",
     f"{_WORDS}/punjabi_lines_v1.onnx",
     "3b759aaa6d5d955ee52547e91eb68099115361e4eefcd164839249e9b636851b",
+    14.1,
+)
+# glyphly's own Gujarati line model, trained the same way in 11 fonts. On real scans it
+# replaced the IndicPhotoOCR word model: median CER 36% -> 29% (with joined vowel marks).
+SCRIPT_MODELS["gujarati"] = ModelFile(
+    "gujarati_lines_v1.onnx",
+    f"{_WORDS}/gujarati_lines_v1.onnx",
+    "829e7057df24c7f96d493bd4a383df998ebc0029ee1706bf0799bab535445376",
     14.1,
 )
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems

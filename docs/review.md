@@ -85,3 +85,9 @@ alongside.
   13%, word F1 0.29 -> 0.71; Tesseract still ahead (9.0%, 0.79). Full 366-page re-run: no
   other language moved; three already-misread pages (two Korean, one Chinese) got worse,
   because the Punjabi model is now tried on unclear lines of any page. Mean 18.0% vs 18.6%.
+- **2026-12-02 (later):** own Gujarati line model: real-scan median CER 36% -> 29%, word F1
+  0.53 -> 0.64 (Tesseract 22%, 0.69), measured on only 3 pages (all Wikisource has). Old
+  type splits vowels into two marks; the decoder now joins them (worth 3 of the 7 points).
+  New guard: a line model is not tried on a page the script identifier gives its script
+  under 1%. Full re-run: no page worse. Mean 17.8% vs 18.6%. Still behind on Bengali,
+  Kannada, Punjabi, Gujarati, Marathi, Hebrew, Vietnamese and German reading order.

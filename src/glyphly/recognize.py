@@ -18,6 +18,15 @@ if TYPE_CHECKING:
     import onnxruntime as ort
 
 HEIGHT = 48
+# Old Gujarati letterpress prints some vowels as two visible parts (ો as ે + ા, ઓ as
+# આ + ે), so a line model reads both. Neither pair occurs in valid text: join them.
+JOIN = {
+    ("ે", "ા"): "ો",  # ે + ા -> ો
+    ("ૈ", "ા"): "ૌ",  # ૈ + ા -> ૌ
+    ("અ", "ા"): "આ",  # અ + ા -> આ
+    ("આ", "ે"): "ઓ",  # આ + ે -> ઓ
+    ("આ", "ૈ"): "ઔ",  # આ + ૈ -> ઔ
+}
 BATCH = 6
 MAX_WIDTH = 3200  # longer line images are scaled down to this width
 
@@ -47,6 +56,11 @@ def ctc_decode(probs: np.ndarray, chars: list[str]) -> Decoded:
     prev = 0
     for t, k in enumerate(best.tolist()):
         if k != 0 and k != prev:
+            joined = JOIN.get((out_c[-1], chars[k])) if out_c else None
+            if joined:  # two marks that old type prints for one: keep the one character
+                out_c[-1] = joined
+                prev = k
+                continue
             out_c.append(chars[k])
             out_s.append(t)
             out_p.append(float(conf[t]))

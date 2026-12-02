@@ -89,7 +89,7 @@ by more than one point):
 | French | 2.0% | 2.2% | 12 |
 | German | 56% | **16%** | 12 |
 | Greek | 17% | **16%** | 12 |
-| Gujarati | 36% | **22%** | 3 |
+| Gujarati | 29% | **22%** | 3 |
 | Hebrew | 91% | **61%** | 12 |
 | Hindi | 15% | 15% | 12 |
 | Italian | 2.8% | 3.3% | 12 |
@@ -115,10 +115,10 @@ by more than one point):
 | Vietnamese | 18% | **7.7%** | 12 |
 
 **glyphly is better in 14 languages, Tesseract in 11, and 9 are even**; the mean of
-the medians is 18.0% for glyphly and 18.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Arabic, Persian and Punjabi are read by glyphly's own
+the medians is 17.8% for glyphly and 18.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Arabic, Persian, Punjabi and Gujarati are read by glyphly's own
 print-trained line models (median error against the scene-text models they replace: Arabic
-39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%; on Persian glyphly finds more words than
+39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%; on Persian glyphly finds more words than
 Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
 Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
 books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
@@ -159,8 +159,8 @@ character error rate:
 Average over the 20 languages measured this way: 0.9%. One sentence per language is a
 smoke test, not a full benchmark.
 
-**Indian scripts read word by word (new in 0.2).** Malayalam, Bengali, Assamese, Kannada,
-Gujarati and Odia have no open line recognizer, so glyphly cuts each
+**Indian scripts read word by word (new in 0.2).** Malayalam, Bengali, Assamese, Kannada
+and Odia have no open line recognizer, so glyphly cuts each
 line into words and reads them with IndicPhotoOCR's word recognizers (converted to ONNX,
 about 35 MB each, downloaded on first use). Auto mode finds them by itself with
 **glyphly's own script identifier** (below); naming the language (`Reader(lang="ml")`,
@@ -174,6 +174,7 @@ character error:
 | Assamese | not readable | 14% |
 | Malayalam (many 18th-19th century books) | 92% | 26% |
 | Punjabi | not readable | 28% (13% with glyphly's own line model, 0.2.0a6) |
+| Gujarati (3 pages) | not readable | 36% (29% with glyphly's own line model, 0.2.0a7) |
 
 Real scans are much harder than drawn text (old typefaces, worn paper, page furniture the
 transcriptions leave out), so these numbers are not comparable with the table above.

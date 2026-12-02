@@ -181,6 +181,9 @@ PAGE_SCRIPT_SURE = 0.5
 # re-read lines: similar scripts (Kannada and Telugu, Bengali and Devanagari) otherwise read
 # each other's lines confidently. Low enough to keep a second script of a mixed page.
 PAGE_SCRIPT_KEEP = 0.1
+# Even when the identifier is unsure, a script below this share is not on the page: its
+# line model is not tried (the Gujarati model won 2 lines of a Tamil page it gave 0.3%).
+PAGE_SCRIPT_NONE = 0.01
 
 
 def _mean(dec: Decoded) -> float:
@@ -355,6 +358,11 @@ class Reader:
             votes = self._identify(crops)
             seen, prob = votes[0] if votes else ("", 0.0)
             page_words: set[str] = set()
+            if votes:  # even when unsure, a script it all but rules out is not tried
+                ruled_out = {
+                    k for c, p in votes if p < PAGE_SCRIPT_NONE for k in scriptid.MODELS.get(c, [c])
+                }
+                line_scripts = [k for k in line_scripts if k not in ruled_out or k in self.wanted]
             if prob >= PAGE_SCRIPT_SURE:
                 allowed = {
                     k
