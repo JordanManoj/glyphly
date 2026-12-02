@@ -4,6 +4,21 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a7] - 2026-12-02
+
+### Changed
+
+- Gujarati is read by glyphly's own line model (`gujarati_lines_v1.onnx`, 14 MB instead of
+  the 34 MB word model), trained like the Punjabi one in 11 fonts. Old Gujarati type prints
+  some vowels in two parts (ો as ે + ા, ઓ as આ + ે); the line decoder joins such pairs, which
+  never occur in valid text. Real scans (only 3 proofread pages exist): median character
+  error 36% -> 29%, word F1 0.53 -> 0.64, all 3 pages better (Tesseract 22%, 0.69).
+- Auto mode no longer tries a script's line model when the script identifier gives that
+  script under 1% of the page, even when it is unsure of the page's script (the Gujarati
+  model had won 2 lines of a Tamil page). 366-page re-run: no page worse; Gujarati and
+  three already-misread pages (Arabic, Korean, Chinese) better. Mean of the medians 17.8%
+  (Tesseract 18.6%).
+
 ## [0.2.0a6] - 2026-12-02
 
 ### Changed

@@ -152,3 +152,10 @@ def test_sparse_long_line_is_marked_unsure() -> None:
     assert _density_factor(sparse, crop) < 0.2
     cell = np.zeros((40, 120, 3), dtype=np.uint8)  # a short table cell is never judged
     assert _density_factor([Word("96", (0, 0, 1, 1), 1.0)], cell) == 1.0
+
+
+def test_ctc_decode_joins_split_gujarati_vowels() -> None:
+    # Old type prints ો as ે + ા and ઓ as અ + ા + ે: the decoder returns the single letters.
+    chars = ["", "ક", "ે", "ા", "અ", " "]  # blank, ક, ે, ા, અ, space
+    probs = np.eye(6)[[1, 2, 3, 0, 5, 4, 3, 2]]
+    assert "".join(ctc_decode(probs, chars).chars) == "કો ઓ"  # કો ઓ
