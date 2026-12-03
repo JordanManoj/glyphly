@@ -93,7 +93,7 @@ by more than one point):
 | Hebrew | 91% | **61%** | 12 |
 | Hindi | 15% | 15% | 12 |
 | Italian | 2.8% | 3.3% | 12 |
-| Kannada | 15% | **12%** | 12 |
+| Kannada | 11% | 12% | 12 |
 | Korean | **56%** | 92% | 12 |
 | Latin | **25%** | 39% | 12 |
 | Malayalam | **23%** | 25% | 12 |
@@ -114,12 +114,12 @@ by more than one point):
 | Ukrainian | **8.4%** | 19% | 12 |
 | Vietnamese | 18% | **7.7%** | 12 |
 
-**glyphly is better in 15 languages, Tesseract in 11, and 8 are even**; the mean of
-the medians is 17.7% for glyphly and 18.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati and Bengali are read by glyphly's own
+**glyphly is better in 15 languages, Tesseract in 10, and 9 are even**; the mean of
+the medians is 17.6% for glyphly and 18.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali and Kannada are read by glyphly's own
 print-trained line models (median error against the scene-text models they replace: Arabic
 39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%, Bengali
-11% -> 7.9%; on Persian glyphly finds more words than
+11% -> 7.9%, Kannada 15% -> 11%; on Persian glyphly finds more words than
 Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
 Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
 books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
@@ -160,8 +160,7 @@ character error rate:
 Average over the 20 languages measured this way: 0.9%. One sentence per language is a
 smoke test, not a full benchmark.
 
-**Indian scripts read word by word (new in 0.2).** Malayalam, Assamese, Kannada and
-Odia have no open line recognizer, so glyphly cuts each
+**Indian scripts read word by word (new in 0.2).** Malayalam, Assamese and Odia have no open line recognizer, so glyphly cuts each
 line into words and reads them with IndicPhotoOCR's word recognizers (converted to ONNX,
 about 35 MB each, downloaded on first use). Auto mode finds them by itself with
 **glyphly's own script identifier** (below); naming the language (`Reader(lang="ml")`,

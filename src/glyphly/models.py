@@ -167,9 +167,6 @@ SCRIPT_MODELS.update(
         "assamese": _parseq(
             "assamese", "c6a3687f81319e6d26e1abdaecfcda9bfdd8c8439cb0db578cbcfdf9e9640d9a", 34.5
         ),
-        "kannada": _parseq(
-            "kannada", "08549f036b552bf100e8232f7c2ff4281020d06fa731d3684a7f3c0aa63d7ed4", 34.4
-        ),
         "odia": _parseq(
             "odia", "3079e88d2f4e1b2589ccf71820b0bea4c2f051c5ca1b4e3194f903fa4985d799", 34.4
         ),
@@ -207,6 +204,14 @@ SCRIPT_MODELS["bengali"] = ModelFile(
     "bengali_lines_v1.onnx",
     f"{_WORDS}/bengali_lines_v1.onnx",
     "843716befc08ac94d42567f349dfdb17d63b9c60f98da1753c65d37510ade608",
+    14.1,
+)
+# glyphly's own Kannada line model (9 fonts, a third of the lines with wide word gaps).
+# On real scans it replaced the IndicPhotoOCR word model: median CER 15% -> 11%.
+SCRIPT_MODELS["kannada"] = ModelFile(
+    "kannada_lines_v1.onnx",
+    f"{_WORDS}/kannada_lines_v1.onnx",
+    "9ce45df866633985eebc65b7f92cccc56b0b2dd0b21c7410751bf61375039025",
     14.1,
 )
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems

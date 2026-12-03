@@ -4,6 +4,23 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a9] - 2026-12-03
+
+### Changed
+
+- Kannada is read by glyphly's own line model (`kannada_lines_v1.onnx`, 14 MB instead of
+  the 34 MB word model), trained in 9 fonts with a third of the lines drawn with wide word
+  gaps (as in justified old type). Real scans (12 pages): median character error 15% ->
+  11%, mean 16.1% -> 12.3%, word F1 0.53 -> 0.59 (Tesseract 11.7%, 16.6%, 0.64).
+- The script guard is relative: a line model is not tried when the script identifier gives
+  its script under a tenth of the top script's vote (was: under 1%). On a Tamil page voted
+  36% Tamil the Kannada model had won lines it was given 1.1% for.
+- 366-page re-run: no page worse except two that were already unreadable (an Arabic page
+  87% -> 92%, a Korean page over 250%); glyphly better in 15 languages, Tesseract in 10,
+  9 even; mean of the medians 17.6% (Tesseract 18.6%).
+- `tools/line_data.py`: wider word gaps in a third of the lines; Hebrew text with vowel
+  points from Bible chapters on Wikisource (cantillation marks dropped).
+
 ## [0.2.0a8] - 2026-12-02
 
 ### Changed

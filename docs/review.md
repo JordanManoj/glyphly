@@ -97,3 +97,8 @@ alongside.
   Assamese falling 12.7% -> 16.7% (same script, the Bengali model took over); fixed with a
   letter check (ৰ/ৱ vs র), Assamese now 12.5% and ahead of Tesseract. 15 better, 11 worse,
   8 even; mean 17.7% vs 18.6%.
+- **2026-12-03:** own Kannada line model (first trained with wide word gaps): median CER
+  15% -> 11%, now level with Tesseract (11.7%; mean 12.3% vs 16.6%, word F1 0.59 vs 0.64).
+  The full re-run again caught a Tamil page losing lines to a new model (Kannada, voted
+  1.1%); the script guard is now relative to the top vote. 15 better, 10 worse, 9 even;
+  mean 17.6% vs 18.6%. Hebrew data (with vowel points) is ready for training.
