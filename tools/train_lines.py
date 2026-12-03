@@ -21,6 +21,7 @@ import json
 import math
 import random
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -37,7 +38,6 @@ DATA = ROOT / "bench" / "data" / "lines"
 HEIGHT = 48
 MAX_W = 1600
 MIN_COUNT = 5  # characters seen fewer times are left out (lines holding them are skipped)
-RTL = {"arabic"}
 # a CUDA graphics card when there is one (e.g. a free Kaggle or Colab notebook), else the CPU
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -117,9 +117,14 @@ class LineNet(nn.Module):
 def load(script: str) -> tuple[list[tuple[Path, str]], list[str]]:
     folder = DATA / script
     labels = json.loads((folder / "labels.json").read_text("utf-8"))
+    # Right-to-left scripts (Arabic, Hebrew) are told by their letters, not by a list: a
+    # Hebrew model trained on labels in reading order (not visual order) learned nothing.
+    letters = [c for t in labels.values() for c in t if c.isalpha()]
+    rtl = sum(unicodedata.bidirectional(c) in ("R", "AL") for c in letters) > len(letters) / 3
+    print(f"{script}: {'right-to-left' if rtl else 'left-to-right'} labels", flush=True)
     items = []
     for name, text in labels.items():
-        visual = "".join(logical_order(list(text))) if script in RTL else text
+        visual = "".join(logical_order(list(text))) if rtl else text
         items.append((folder / name, visual))
     counts = Counter(c for _, t in items for c in t if c != " ")
     chars = sorted(c for c, n in counts.items() if n >= MIN_COUNT)
