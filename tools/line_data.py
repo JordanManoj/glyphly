@@ -60,6 +60,14 @@ SCRIPTS: dict[str, dict] = {
         "rtl": False,
         "digits": {"kn": "೦೧೨೩೪೫೬೭೮೯"},
     },
+    "hebrew": {
+        # Wikipedia is unpointed; Wikisource books and prayers often carry vowel points
+        "sources": [("wikipedia", "he", 7000), ("pages", "he", 5000), ("wikisource", "he", 3000),
+                    ("tanakh", "he", 3500)],
+        "system_fonts": ["Arial", "Times New Roman", "David", "Segoe UI"],
+        "rtl": True,
+        "digits": {},
+    },
 }  # fmt: skip
 
 
@@ -156,6 +164,57 @@ def book_pages(lang: str, want: int) -> list[str]:
     return out[:want]
 
 
+# Pointed Hebrew (vowel points, no cantillation marks), as in prayer books and Bible
+# editions: chapters of a few books of the Hebrew Bible on Wikisource.
+_TANAKH = {"בראשית": 50, "שמות": 40, "שמואל א": 31, "ישעיהו": 66, "תהלים": 150, "משלי": 31}
+
+
+def _hebrew_number(n: int) -> str:
+    """Chapter number in Hebrew letters (1 -> alef, 15 -> tet vav, 119 -> qof yod tet)."""
+    values = [100, *range(90, 0, -10), *range(9, 0, -1)]
+    letters = [
+        chr(0x05E7),
+        *map(chr, [0x05E6, 0x05E4, 0x05E2, 0x05E1, 0x05E0, 0x05DE, 0x05DC, 0x05DB, 0x05D9]),
+        *map(chr, range(0x05D8, 0x05CF, -1)),
+    ]
+    out = ""
+    for value, letter in zip(values, letters, strict=True):
+        while n >= value:
+            out, n = out + letter, n - value
+    yod, he, vav, tet = chr(0x05D9), chr(0x05D4), chr(0x05D5), chr(0x05D8)
+    return out.replace(yod + he, tet + vav).replace(yod + vav, tet + chr(0x05D6))
+
+
+def pointed_hebrew(want: int) -> list[str]:
+    import html
+
+    chapters = [(b, c) for b, n in _TANAKH.items() for c in range(1, n + 1)]
+    random.Random(5).shuffle(chapters)
+    out: list[str] = []
+    for book, ch in chapters:
+        if len(out) >= want:
+            break
+        q = urllib.parse.urlencode({
+            "action": "parse", "format": "json", "prop": "text", "redirects": 1,
+            "page": f"{book} {_hebrew_number(ch)}",
+        })  # fmt: skip
+        try:
+            page = json.loads(_get(f"https://he.wikisource.org/w/api.php?{q}"))["parse"]
+        except (OSError, KeyError) as exc:
+            print(f"he.wikisource {book} {ch}: {exc}", file=sys.stderr)
+            continue
+        t = re.sub(r"<(style|script)[^>]*>.*?</\1>", "", page["text"]["*"], flags=re.S)
+        t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+        t = re.sub("[\u0591-\u05af]", "", unicodedata.normalize("NFC", t))  # cantillation
+        t = re.sub(r"\([^)]*\)|\{[^}]*\}|[|•<>]", " ", t)  # verse numbers, navigation
+        for piece in _pieces(t):
+            letters = len(re.findall("[\u05d0-\u05ea]", piece))
+            if letters >= 12 and len(re.findall("[\u05b0-\u05c7]", piece)) > 0.6 * letters:
+                out.append(piece)
+        time.sleep(0.5)
+    return out[:want]
+
+
 def text(script: str) -> None:
     out = DATA / "text"
     out.mkdir(parents=True, exist_ok=True)
@@ -163,7 +222,12 @@ def text(script: str) -> None:
         path = out / f"{script}.{site}.{lang}.json"
         if path.exists():
             continue
-        got = book_pages(lang, want) if site == "pages" else fetch(site, lang, want)
+        if site == "pages":
+            got = book_pages(lang, want)
+        elif site == "tanakh":
+            got = pointed_hebrew(want)
+        else:
+            got = fetch(site, lang, want)
         path.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
         print(f"{script} {site}/{lang}: {len(got)} lines", file=sys.stderr)
 
