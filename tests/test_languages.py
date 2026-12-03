@@ -131,17 +131,37 @@ def test_latin_page_uses_no_script_model() -> None:
     assert "budget" in page.text
 
 
-def test_unknown_script_is_not_flipped_and_is_flagged(reader: Reader) -> None:
-    """Hebrew has no model yet: the page must stay upright and say it is unsure."""
+def test_hebrew_is_read_right_to_left(reader: Reader) -> None:
+    from PIL import features
+
     font = _font_or_skip(r"C:\Windows\Fonts\arial.ttf")
+    if not (home() / SCRIPT_MODELS["hebrew"].name).exists():
+        pytest.skip("the Hebrew model is not downloaded (glyphly download --all)")
+    lines = ["מועצת העיר אישרה את התקציב החדש", "הישיבה נערכה ביום שלישי בבוקר"]
     img = Image.new("RGB", (1200, 300), "white")
     draw = ImageDraw.Draw(img)
-    draw.text((30, 40), "מועצת העיר אישרה את התקציב החדש", fill="black", font=font)
-    draw.text((30, 160), "הישיבה נערכה ביום שלישי בבוקר", fill="black", font=font)
+    for y, line in zip((40, 160), lines, strict=True):
+        # without the raqm layout engine PIL draws letters in memory order, left to right
+        shown = line if features.check("raqm") else line[::-1]
+        draw.text((30, y), shown, fill="black", font=font)
+    page = Reader(lang=["auto", "he"], download=False).read(img)
+    assert page.rotation == 0
+    assert all(line.script == "hebrew" for line in page.lines)
+    assert "התקציב" in page.text
+    assert "שלישי" in page.text
+
+
+def test_unknown_script_is_not_flipped_and_is_flagged(reader: Reader) -> None:
+    """Georgian has no model yet: the page must stay upright and say it is unsure."""
+    font = _font_or_skip(r"C:\Windows\Fonts\sylfaen.ttf")
+    img = Image.new("RGB", (1200, 300), "white")
+    draw = ImageDraw.Draw(img)
+    draw.text((30, 40), "საქართველოს დედაქალაქი თბილისია", fill="black", font=font)
+    draw.text((30, 160), "ქალაქის საბჭომ ახალი ბიუჯეტი დაამტკიცა", fill="black", font=font)
     page = reader.read(img)
     assert page.rotation == 0
     assert page.confidence is not None
     assert page.confidence < 0.8
     assert any("low confidence" in s for s in page.steps)
     if (home() / SCRIPT_ID.name).exists():
-        assert any("Hebrew" in s and "cannot read" in s for s in page.steps)
+        assert any("Georgian" in s and "cannot read" in s for s in page.steps)
