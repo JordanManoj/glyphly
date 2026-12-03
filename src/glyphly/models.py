@@ -214,6 +214,14 @@ SCRIPT_MODELS["kannada"] = ModelFile(
     "9ce45df866633985eebc65b7f92cccc56b0b2dd0b21c7410751bf61375039025",
     14.1,
 )
+# glyphly's own Hebrew line model (15 fonts; Wikipedia, proofread Wikisource books and Bible
+# chapters with vowel points). glyphly had no Hebrew reader before: median CER 91% -> 43%.
+SCRIPT_MODELS["hebrew"] = ModelFile(
+    "hebrew_lines_v1.onnx",
+    f"{_WORDS}/hebrew_lines_v1.onnx",
+    "26fedcff949c78bd4d0a8d230e651b0e7a2817901ec25e603d84bc46ad31ebf1",
+    14.1,
+)
 # glyphly's own script identifier (tools/train_script_id.py): which of 25 writing systems
 # a line is in, so auto mode can pick word models and name scripts it cannot read.
 SCRIPT_ID = ModelFile(
@@ -224,7 +232,7 @@ SCRIPT_ID = ModelFile(
 )
 # scripts read word by word (larger models, tried only when no line model reads a line)
 WORD_SCRIPTS = {k for k, m in SCRIPT_MODELS.items() if "parseq" in m.name}
-RTL_SCRIPTS = {"arabic"}
+RTL_SCRIPTS = {"arabic", "hebrew"}
 
 # ISO 639-1 codes -> script model. Languages not listed (Latin-script languages, Chinese,
 # Japanese) are read by the default recognizer.
@@ -232,6 +240,7 @@ _LANGS = {
     "cyrillic": "ru uk be bg sr mk kk ky mn tg tt ba cv ce os ab",
     "greek": "el",
     "arabic": "ar fa ur ug ps sd ku ckb",
+    "hebrew": "he yi",
     "devanagari": "hi mr ne sa mai bho new",
     "korean": "ko",
     "thai": "th",

@@ -102,3 +102,10 @@ alongside.
   The full re-run again caught a Tamil page losing lines to a new model (Kannada, voted
   1.1%); the script guard is now relative to the top vote. 15 better, 10 worse, 9 even;
   mean 17.6% vs 18.6%. Hebrew data (with vowel points) is ready for training.
+- **2026-12-04:** own Hebrew line model, glyphly's first Hebrew reader: median CER 91% ->
+  43%, word F1 0.01 -> 0.53, ahead of Tesseract (61%, 0.35). The first training run was
+  wasted: the trainer knew only Arabic as right-to-left, so Hebrew labels were reversed
+  against the images; it now tells direction from the letters. Several Hebrew pages read
+  most words right but score badly on characters (layout and reading order, as with German).
+  16 better, 9 worse, 9 even; mean 16.2% vs 18.6%. Still behind on Bengali, Punjabi,
+  Gujarati, Marathi, Persian, Greek, English, Vietnamese and German reading order.

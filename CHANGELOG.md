@@ -4,6 +4,29 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a10] - 2026-12-04
+
+### Added
+
+- Hebrew (`he`, also Yiddish `yi`): glyphly's own line model (`hebrew_lines_v1.onnx`,
+  14 MB), read right to left, trained in 15 fonts on Hebrew Wikipedia, proofread Wikisource
+  books and Bible chapters with vowel points (as prayer books print them). Auto mode uses it
+  when the script identifier sees Hebrew. Real scans (12 pages): median character error
+  91% (no Hebrew reader) -> 43%, word F1 0.01 -> 0.53 (Tesseract 61%, 0.35); a pointed
+  prayer-book page 6.4% (Tesseract 82%).
+
+### Fixed
+
+- `tools/train_lines.py` tells right-to-left labels by their letters instead of a list of
+  script names; the first Hebrew model had been trained with its labels in the wrong order
+  and learned nothing.
+
+### Changed
+
+- 366-page re-run: no other page moved except one unreadable Arabic page (92% -> 98%).
+  glyphly better in 16 languages, Tesseract in 9, 9 even; mean of the medians 16.2%
+  (Tesseract 18.6%).
+
 ## [0.2.0a9] - 2026-12-03
 
 ### Changed

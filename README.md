@@ -90,7 +90,7 @@ by more than one point):
 | German | 56% | **16%** | 12 |
 | Greek | 17% | **16%** | 12 |
 | Gujarati | 29% | **22%** | 3 |
-| Hebrew | 91% | **61%** | 12 |
+| Hebrew | **43%** | 61% | 12 |
 | Hindi | 15% | 15% | 12 |
 | Italian | 2.8% | 3.3% | 12 |
 | Kannada | 11% | 12% | 12 |
@@ -114,16 +114,17 @@ by more than one point):
 | Ukrainian | **8.4%** | 19% | 12 |
 | Vietnamese | 18% | **7.7%** | 12 |
 
-**glyphly is better in 15 languages, Tesseract in 10, and 9 are even**; the mean of
-the medians is 17.6% for glyphly and 18.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali and Kannada are read by glyphly's own
+**glyphly is better in 16 languages, Tesseract in 9, and 9 are even**; the mean of
+the medians is 16.2% for glyphly and 18.6% for Tesseract, at about 6 seconds
+a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali, Kannada and Hebrew are read by glyphly's own
 print-trained line models (median error against the scene-text models they replace: Arabic
 39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%, Bengali
-11% -> 7.9%, Kannada 15% -> 11%; on Persian glyphly finds more words than
+11% -> 7.9%, Kannada 15% -> 11%, Hebrew
+91% (no reader) -> 43%; on Persian glyphly finds more words than
 Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
 Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
 books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
-them are next; Punjabi, the first, closed most of its gap); Hebrew has no glyphly model yet; the German pages are two-column Fraktur
+them are next; Punjabi, the first, closed most of its gap); the German pages are two-column Fraktur
 pages whose reading order glyphly still partly mixes up (word for word it reads them as well
 as Tesseract: word F1 0.75 vs 0.74), plus a handwritten diary neither engine reads;
 Vietnamese is still to be investigated; English and Greek are close. Chinese and Thai are
@@ -155,7 +156,7 @@ character error rate:
 | Cyrillic | Russian, Ukrainian | 5.0%, 1.2% |
 | Devanagari, Telugu | Hindi, Telugu | 1.4%, 4.2% |
 | Arabic script | Arabic, Persian | 0%, 1.6% |
-| **Not supported yet** | Hebrew, Armenian, Georgian (no open model yet) | 83% (Hebrew) |
+| **Not supported yet** | Armenian, Georgian (no open model yet) | - |
 
 Average over the 20 languages measured this way: 0.9%. One sentence per language is a
 smoke test, not a full benchmark.
@@ -187,7 +188,7 @@ real scans) looks at the line images instead; a page's longest lines vote. On li
 real scanned pages it never saw in training it names the script correctly 94.2% of the time
 (Bengali, Kannada, Telugu, Gurmukhi 100%, Latin 98%, Cyrillic 98%, Arabic 94%, Malayalam
 92%; weakest: Hebrew 81%, Chinese 83%). It also recognises scripts glyphly cannot read yet
-(Hebrew, Sinhala, Georgian, Armenian, Khmer, Lao, Myanmar, Ethiopic) and says so in
+(Sinhala, Georgian, Armenian, Khmer, Lao, Myanmar, Ethiopic) and says so in
 `page.steps` instead of returning confident-looking text.
 
 ## Status and roadmap
@@ -206,7 +207,8 @@ real scanned pages it never saw in training it names the script correctly 94.2% 
 - [x] Head-to-head on real scans with Tesseract (34 languages)
 - [ ] The same with PaddleOCR, EasyOCR and a paid OCR service
 - [ ] Speed: 10-45 s per page on a CPU today
-- [ ] Hebrew, Fraktur, Georgian, Armenian, Sinhala, polytonic Greek; better Arabic on old
+- [x] Hebrew (0.2.0a10, own model, with vowel points)
+- [ ] Fraktur, Georgian, Armenian, Sinhala, polytonic Greek; better Arabic on old
       prints
 - [ ] glyphly's own trained recognition model
 - [ ] Column and table reading order on complex layouts (gazettes, newspapers)
