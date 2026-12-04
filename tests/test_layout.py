@@ -100,3 +100,29 @@ def test_table_with_wordy_cells_is_not_split_into_columns() -> None:
         rows.append(_line(f"cell {r} of the second one", 345, top, 520 + 50 * (r % 3)))
     got = _texts(list(reversed(rows)))
     assert got == [f"cell {r} of the first column cell {r} of the second one" for r in range(4)]
+
+
+def test_hebrew_columns_start_on_the_right() -> None:
+    left = [_line(f"left line {i} of prose", 100, 100 + 30 * i, 500) for i in range(3)]
+    right = [_line(f"right line {i} of prose", 600, 100 + 30 * i, 1000) for i in range(3)]
+    for ln in left + right:
+        ln.script = "hebrew"
+    assert _texts([*left, *right]) == [ln.text for ln in right + left]
+
+
+def test_columns_under_a_page_number_that_spans_the_gutter() -> None:
+    """A page number centred over the gutter leaves no empty gap; the lines touch it."""
+    number = _line("- 139 -", 450, 60, 650)
+    left = [_line(f"left line {i} of running prose", 100, 75 + 30 * i, 545) for i in range(6)]
+    right = [_line(f"right line {i} of running prose", 555, 75 + 30 * i, 1000) for i in range(6)]
+    got = _texts([number, *right, *left])
+    assert got == [number.text] + [ln.text for ln in left + right]
+
+
+def test_line_glued_across_the_gutter_is_split_by_its_words() -> None:
+    left = [_line(f"left line {i} of running prose", 100, 100 + 30 * i, 500) for i in range(6)]
+    right = [_line(f"right line {i} of running prose", 520, 100 + 30 * i, 920) for i in range(6)]
+    a, b = left[2], right[2]
+    glued = Line(a.words + b.words, (a.box[0], a.box[1], b.box[2], b.box[3]), 1.0)
+    lines = [ln for ln in left + right if ln is not a and ln is not b] + [glued]
+    assert _texts(lines) == [ln.text for ln in left + right]

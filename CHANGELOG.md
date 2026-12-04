@@ -4,6 +4,27 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a11] - 2026-12-04
+
+### Fixed
+
+- Reading order of two-column pages whose gutter is not empty: a page number centred over
+  it, or a few lines the detector glued across a thin column rule, used to block the column
+  cut, so the columns were read interleaved (every word right, the order wrong). A cut that
+  at most 12% of the lines cross now separates two columns of prose when both sides line up
+  at the gutter like justified text; a crossing line above or below the columns is read
+  before or after them, one between them is split by its word boxes. Sides are told by
+  word positions, as padded boxes of close columns overlap. Wordy table cells (ragged on
+  one side) are still read row by row.
+- Two-column Hebrew pages are read right column first (only Arabic was).
+
+### Changed
+
+- Real scans (366 pages): German 56% -> 14% (now ahead of Tesseract, 16%), Hebrew 43% ->
+  23%, Greek 17% -> 16% (level); 11 pages 35-75 points better, three slightly worse (a
+  Greek, an Odia and a Portuguese page, by 1-3 points). glyphly better in 17 languages,
+  Tesseract in 7, 10 even; mean of the medians 14.4% (Tesseract 18.6%).
+
 ## [0.2.0a10] - 2026-12-04
 
 ### Added

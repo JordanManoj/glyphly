@@ -109,3 +109,9 @@ alongside.
   most words right but score badly on characters (layout and reading order, as with German).
   16 better, 9 worse, 9 even; mean 16.2% vs 18.6%. Still behind on Bengali, Punjabi,
   Gujarati, Marathi, Persian, Greek, English, Vietnamese and German reading order.
+- **2026-12-04 (later):** reading order fixed for two-column pages whose gutter is crossed
+  (page number over it, lines glued across a thin rule): German 56% -> 14% (ahead of
+  Tesseract), Hebrew 43% -> 23%, Greek level. A first version split a Persian table with
+  wordy cells; both sides must now line up at the gutter. 17 better, 7 worse, 10 even;
+  mean 14.4% vs 18.6%. Still behind: Bengali, Punjabi, Gujarati, Marathi, Persian, English,
+  Vietnamese.

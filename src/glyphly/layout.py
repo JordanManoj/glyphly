@@ -17,13 +17,20 @@ scans often show a strip of the facing page, whose cut-off fragments fill every 
 block all cuts, so short lines touching the image's side edge are read last; and the
 gutter between justified columns can be under half a line height wide. Pages in a
 right-to-left script read their columns right to left.
+
+A gutter is often not quite empty: a page number centred over it, or a few lines the
+detector glued across a thin gutter rule, leave no gap at all. When no clean gap exists, a
+cut that only a few lines cross (CROSS_SHARE) still separates two columns of prose; a
+crossing line above or below both columns is read before or after them, and one between
+them is split at the cut by its word boxes.
 """
 
 from __future__ import annotations
 
 import statistics
 
-from glyphly.types import Line
+from glyphly.models import RTL_SCRIPTS
+from glyphly.types import Line, Word
 
 PROSE_WORDS = 3  # median words per line for a side to count as running text
 MIN_GUTTER = 1.5  # a column gutter is at least this many line heights wide ...
@@ -37,7 +44,12 @@ COLUMN_LINES = 3  # a side needs this many lines for a narrow gutter to count
 BLOCK_GAP = 1.0  # a horizontal gap this many line heights tall separates blocks
 EDGE = 0.01  # lines within this share of the width from the image's side edge ...
 EDGE_WORDS = 2  # ... with at most this many words are fragments of a facing page
-RTL = {"arabic"}  # line scripts written right to left
+CROSS_SHARE = 0.12  # at most this share of a region's lines may cross a column cut
+CENTRE = 0.25  # a crossed cut lies in the middle half of the region
+# Both sides of a crossed cut must be lined up at the gutter like justified columns: at
+# least this share of each side's lines ends within 1.5 line heights of its usual edge.
+# Wordy table cells are ragged on one side (a Persian table: 34%; real columns 61-100%).
+CROSS_ALIGNED = 0.5
 
 
 def _gaps(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
@@ -128,7 +140,7 @@ def _aligned(side: list[Line], at: float, edge: int, height: float) -> bool:
 
 
 def _rtl(lines: list[Line]) -> bool:
-    return sum(ln.script in RTL for ln in lines) * 2 > len(lines)
+    return sum(ln.script in RTL_SCRIPTS for ln in lines) * 2 > len(lines)
 
 
 def _order(lines: list[Line]) -> list[Line]:
@@ -155,6 +167,10 @@ def _order(lines: list[Line]) -> list[Line]:
             continue
         if best is None or b - a > best[0]:
             best = (b - a, "y", (a + b) / 2)
+    if best is None or (best[1] == "y" and best[0] < BLOCK_GAP * height):
+        crossed = _crossed_cut(lines, height)
+        if crossed is not None:
+            return crossed
     if best is None:
         return _rows(lines)
     _, axis, cut = best
@@ -167,6 +183,93 @@ def _order(lines: list[Line]) -> list[Line]:
     if axis == "x" and _rtl(lines):  # right-to-left pages: the right column first
         first, second = second, first
     return _order(first) + _order(second)
+
+
+def _piece(words: list[Word], like: Line) -> Line:
+    box = (
+        min(w.box[0] for w in words),
+        min(w.box[1] for w in words),
+        max(w.box[2] for w in words),
+        max(w.box[3] for w in words),
+    )
+    chars = sum(len(w.text) for w in words)
+    conf = sum(w.confidence * len(w.text) for w in words) / chars if chars else like.confidence
+    return Line(words, box, conf, like.script)
+
+
+def _side(ln: Line, cut: float) -> int:
+    """-1: all the line's words lie before ``cut``, 1: all after it, 0: it crosses."""
+    middles = [(w.box[0] + w.box[2]) / 2 for w in ln.words] or [(ln.box[0] + ln.box[2]) / 2]
+    if max(middles) < cut:
+        return -1
+    if min(middles) >= cut:
+        return 1
+    return 0
+
+
+def _lined_up(side: list[Line], edge: int, height: float) -> bool:
+    """Do most of the side's lines end at its usual gutter edge (``edge``: 2 = right)?"""
+    ends = sorted(ln.box[edge] for ln in side)
+    usual = ends[int(0.8 * (len(ends) - 1))] if edge == 2 else ends[int(0.2 * (len(ends) - 1))]
+    close = sum(abs(e - usual) <= 1.5 * height for e in ends)
+    return close >= CROSS_ALIGNED * len(ends)
+
+
+def _crossed_cut(lines: list[Line], height: float) -> list[Line] | None:
+    """Two columns of prose that a few lines cross (see the module notes), or None.
+
+    Sides are told by word positions, not line boxes: padded boxes of two close columns
+    overlap in the gutter."""
+    lo, hi = min(ln.box[0] for ln in lines), max(ln.box[2] for ln in lines)
+    step = max(1.0, height / 4)
+    best: tuple[int, float] | None = None  # (lines crossing, cut position)
+    x = lo + CENTRE * (hi - lo)
+    while x <= hi - CENTRE * (hi - lo):
+        n = sum(_side(ln, x) == 0 for ln in lines)
+        if n <= CROSS_SHARE * len(lines) and (best is None or n < best[0]):
+            best = (n, x)
+        x += step
+    if best is None:
+        return None
+    cut = best[1]
+    left = [ln for ln in lines if _side(ln, cut) < 0]
+    right = [ln for ln in lines if _side(ln, cut) > 0]
+    if len(left) < COLUMN_LINES or len(right) < COLUMN_LINES:
+        return None
+    if not (_prose(left) and _prose(right)):
+        return None
+    # the two sides must sit side by side, not one above the other (a short block of
+    # text beside a picture is read by the regular cuts)
+    if not (_lined_up(left, 2, height) and _lined_up(right, 0, height)):
+        return None
+    overlap = min(max(ln.box[3] for ln in left), max(ln.box[3] for ln in right)) - max(
+        min(ln.box[1] for ln in left), min(ln.box[1] for ln in right)
+    )
+    if overlap < COLUMN_LINES * height:
+        return None
+    top = min(min(ln.box[1] for ln in left), min(ln.box[1] for ln in right))
+    bottom = max(max(ln.box[3] for ln in left), max(ln.box[3] for ln in right))
+    head: list[Line] = []
+    tail: list[Line] = []
+    for ln in lines:
+        if _side(ln, cut) != 0:
+            continue
+        middle = (ln.box[1] + ln.box[3]) / 2
+        if middle < top:
+            head.append(ln)
+        elif middle > bottom:
+            tail.append(ln)
+        else:  # glued across the gutter: each side keeps its own words
+            parts = (
+                [w for w in ln.words if (w.box[0] + w.box[2]) / 2 < cut],
+                [w for w in ln.words if (w.box[0] + w.box[2]) / 2 >= cut],
+            )
+            for side, words in zip((left, right), parts, strict=True):
+                if words:
+                    side.append(_piece(words, ln))
+    if _rtl(lines):
+        left, right = right, left
+    return _order(head) + _order(left) + _order(right) + _order(tail)
 
 
 __all__ = ["reading_order"]
