@@ -17,3 +17,6 @@ bench/results/
 # Local secrets (API keys) never go in git
 .env
 .env.*
+
+# private notes, kept locally only
+docs/review.md
