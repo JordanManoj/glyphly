@@ -87,10 +87,10 @@ by more than one point):
 | Dutch | 2.2% | 2.2% | 7 |
 | English | 3.6% | **2.2%** | 12 |
 | French | 2.0% | 2.2% | 12 |
-| German | 56% | **16%** | 12 |
-| Greek | 17% | **16%** | 12 |
+| German | **14%** | 16% | 12 |
+| Greek | 16% | 16% | 12 |
 | Gujarati | 29% | **22%** | 3 |
-| Hebrew | **43%** | 61% | 12 |
+| Hebrew | **23%** | 61% | 12 |
 | Hindi | 15% | 15% | 12 |
 | Italian | 2.8% | 3.3% | 12 |
 | Kannada | 11% | 12% | 12 |
@@ -114,8 +114,8 @@ by more than one point):
 | Ukrainian | **8.4%** | 19% | 12 |
 | Vietnamese | 18% | **7.7%** | 12 |
 
-**glyphly is better in 16 languages, Tesseract in 9, and 9 are even**; the mean of
-the medians is 16.2% for glyphly and 18.6% for Tesseract, at about 6 seconds
+**glyphly is better in 17 languages, Tesseract in 7, and 10 are even**; the mean of
+the medians is 14.4% for glyphly and 18.6% for Tesseract, at about 6 seconds
 a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali, Kannada and Hebrew are read by glyphly's own
 print-trained line models (median error against the scene-text models they replace: Arabic
 39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%, Bengali
@@ -124,10 +124,9 @@ print-trained line models (median error against the scene-text models they repla
 Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
 Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
 books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
-them are next; Punjabi, the first, closed most of its gap); the German pages are two-column Fraktur
-pages whose reading order glyphly still partly mixes up (word for word it reads them as well
-as Tesseract: word F1 0.75 vs 0.74), plus a handwritten diary neither engine reads;
-Vietnamese is still to be investigated; English and Greek are close. Chinese and Thai are
+them are next; Punjabi, the first, closed most of its gap); Vietnamese is still to be investigated; English is close.
+Two-column pages whose gutter is crossed by a page number or by lines glued across a thin
+rule are read column by column since 0.2.0a11 (German 56% -> 14%, Hebrew 43% -> 23%). Chinese and Thai are
 compared without spaces (Tesseract puts one between every character), and Tesseract reads
 Chinese with its simplified-Chinese model first, as these pages are simplified. Gujarati and
 Serbian have only a few validated pages. Reproduce: `python -m bench.real fetch`, then
