@@ -115,17 +115,17 @@ by more than one point):
 
 **glyphly is better in 17 languages, Tesseract in 7, and 10 are even**; the mean of
 the medians is 14.4% for glyphly and 18.6% for Tesseract, at about 6 seconds
-a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali, Kannada and Hebrew are read by glyphly's own
-print-trained line models (median error against the scene-text models they replace: Arabic
-39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%, Gujarati 36% -> 29%, Bengali
-11% -> 7.9%, Kannada 15% -> 11%, Hebrew
-91% (no reader) -> 43%; on Persian glyphly finds more words than
-Tesseract, word F1 0.55 vs 0.53). Where Tesseract leads, the reasons differ: for several
-Indian scripts (Bengali, Kannada, Gujarati, Marathi) its models were trained on printed
-books, while glyphly's come from scene-text photos (glyphly's own print-trained models for
-them are next; Punjabi, the first, closed most of its gap); Vietnamese is still to be investigated; English is close.
+a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali, Kannada and
+Hebrew are read by glyphly's own print-trained line models (median error against the
+scene-text models they replace: Arabic 39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%,
+Gujarati 36% -> 29%, Bengali 11% -> 7.9%, Kannada 15% -> 11%, Hebrew 91% (no reader) ->
+23%, the latest; on Persian glyphly finds more words than Tesseract, word F1 0.55 vs 0.53).
 Two-column pages whose gutter is crossed by a page number or by lines glued across a thin
-rule are read column by column since 0.2.0a11 (German 56% -> 14%, Hebrew 43% -> 23%). Chinese and Thai are
+rule are read column by column since 0.2.0a11 (German 56% -> 14%, Hebrew 43% -> 23%).
+Where Tesseract still leads: Bengali, Gujarati, Marathi and Punjabi, whose Tesseract models
+were trained on printed books (glyphly's own print-trained models closed most of the gap;
+retraining continues), Persian, Vietnamese (accents, still to be investigated) and English
+(close). Chinese and Thai are
 compared without spaces (Tesseract puts one between every character), and Tesseract reads
 Chinese with its simplified-Chinese model first, as these pages are simplified. Gujarati and
 Serbian have only a few validated pages. Reproduce: `python -m bench.real fetch`, then
@@ -174,6 +174,12 @@ character error:
 | Malayalam (many 18th-19th century books) | 92% | 26% |
 | Punjabi | not readable | 28% (13% with glyphly's own line model, 0.2.0a6) |
 | Gujarati (3 pages) | not readable | 36% (29% with glyphly's own line model, 0.2.0a7) |
+| Kannada | not readable | 15% (11% with glyphly's own line model, 0.2.0a9) |
+
+**Hebrew (newest, 0.2.0a10)** is read right to left by glyphly's own line model, trained
+on Hebrew Wikipedia, proofread Wikisource books and pointed Bible text: median character
+error on 12 real scanned pages 23%, against 61% for Tesseract (0.2.0a11, with the
+two-column fix; 43% in 0.2.0a10).
 
 Real scans are much harder than drawn text (old typefaces, worn paper, page furniture the
 transcriptions leave out), so these numbers are not comparable with the table above.
