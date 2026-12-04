@@ -66,8 +66,7 @@ rate, lower is better:
 
 Two columns are read one after the other and tables row by row (each row on one line).
 Weak spot left on the hard suite: cheap scans (0.3%). These are generated pages; real scans
-follow below. A comparison with docTR, EasyOCR, PaddleOCR and a paid OCR service comes next
-(see [docs/review.md](docs/review.md)).
+follow below. A comparison with docTR, EasyOCR, PaddleOCR and a paid OCR service comes next.
 
 ### Real scans: glyphly vs Tesseract
 
