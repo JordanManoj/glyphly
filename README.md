@@ -5,6 +5,10 @@ images into text, with every word's position and confidence. No Tesseract, no Op
 system programs: `pip install glyphly` brings NumPy, Pillow and ONNX Runtime, all as
 wheels for Windows, macOS and Linux.
 
+On real scanned book pages in 34 languages, glyphly beats Tesseract (with its best models
+and the language named) in 17 languages, Tesseract wins 7 and 10 are even, with no
+language named to glyphly (see [Accuracy](#accuracy)).
+
 > **Alpha.** On PyPI (`pip install --pre glyphly`); the engine works and is measured, but
 > the API may still change. Feedback is very welcome.
 
@@ -202,20 +206,23 @@ real scanned pages it never saw in training it names the script correctly 94.2% 
 - [x] 20 languages in 11 scripts, detected automatically
 - [x] Seven more Indian scripts (Malayalam, Bengali, Assamese, Kannada, Gujarati,
       Gurmukhi, Odia)
-- [x] glyphly's own print-trained line models: Arabic script (Arabic, Persian), Gurmukhi
-      (Punjabi); trained on a free cloud GPU (`tools/train_lines_gpu.ipynb`)
+- [x] glyphly's own print-trained line models, trained on a free cloud GPU
+      (`tools/train_lines_gpu.ipynb`): Arabic script (Arabic, Persian), Gurmukhi
+      (Punjabi), Gujarati, Bengali, Kannada, Hebrew (with vowel points)
 - [x] Page orientation (sideways, upside down); real-scan benchmark in 34 languages
 - [x] Released on PyPI; [gleanly](https://github.com/JordanManoj/gleanly)'s OCR engine
 - [x] Script identifier (glyphly's own model): Indian scripts without naming the language
 - [x] Searchable PDF, ALTO XML and hOCR output
-- [x] Head-to-head on real scans with Tesseract (34 languages)
-- [ ] The same with PaddleOCR, EasyOCR and a paid OCR service
-- [ ] Speed: 10-45 s per page on a CPU today
-- [x] Hebrew (0.2.0a10, own model, with vowel points)
-- [ ] Fraktur, Georgian, Armenian, Sinhala, polytonic Greek; better Arabic on old
-      prints
-- [ ] glyphly's own trained recognition model
-- [ ] Column and table reading order on complex layouts (gazettes, newspapers)
+- [x] Head-to-head on real scans with Tesseract: glyphly better in 17 languages,
+      Tesseract in 7, 10 even (mean of medians 14.4% vs 18.6%)
+- [x] Two-column pages whose gutter is crossed by a page number or glued lines
+      (0.2.0a11: German 56% -> 14%)
+- [ ] Close the remaining gaps: Bengali, Gujarati, Marathi, Punjabi (retraining),
+      Persian, Vietnamese (accents), English
+- [ ] The same comparison with PaddleOCR, EasyOCR and a paid OCR service
+- [ ] Speed: about 6 s per page on a laptop CPU today
+- [ ] Georgian, Armenian, Sinhala, polytonic Greek
+- [ ] Complex layouts (gazettes, newspapers with many columns)
 
 ## Development
 
