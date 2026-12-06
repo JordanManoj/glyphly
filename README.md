@@ -9,6 +9,9 @@ On real scanned book pages in 34 languages, glyphly beats Tesseract (with its be
 and the language named) in 17 languages, Tesseract wins 7 and 10 are even, with no
 language named to glyphly (see [Accuracy](#accuracy)).
 
+**Slides:** glyphly is part of the
+[gleanly slide deck (PDF)](https://github.com/JordanManoj/gleanly/blob/main/docs/slides/gleanly-slides.pdf).
+
 > **Alpha.** On PyPI (`pip install --pre glyphly`); the engine works and is measured, but
 > the API may still change. Feedback is very welcome.
 
