@@ -60,6 +60,15 @@ SCRIPTS: dict[str, dict] = {
         "rtl": False,
         "digits": {"kn": "೦೧೨೩೪೫೬೭೮೯"},
     },
+    "devanagari": {
+        # Marathi first (glyphly is behind Tesseract there), with Hindi, Sanskrit and Nepali
+        "sources": [("wikipedia", "mr", 7000), ("pages", "mr", 6000), ("wikipedia", "hi", 3000),
+                    ("pages", "hi", 2500), ("pages", "sa", 2000), ("wikipedia", "ne", 1500)],
+        "system_fonts": ["Nirmala UI"],
+        "rtl": False,
+        "digits": {"mr": "०१२३४५६७८९", "hi": "०१२३४५६७८९", "sa": "०१२३४५६७८९",
+                   "ne": "०१२३४५६७८९"},
+    },
     "hebrew": {
         # Wikipedia is unpointed; Wikisource books and prayers often carry vowel points
         "sources": [("wikipedia", "he", 7000), ("pages", "he", 5000), ("wikisource", "he", 3000),
