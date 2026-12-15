@@ -4,6 +4,12 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+### Added
+
+- Per-script regression tests (`tests/test_scripts.py`): one printed line in each of 20
+  languages (all 16 script models, plus Latin, Chinese and Japanese), read with the
+  language named and in auto mode, each within a fixed character error limit.
+
 ## [0.2.0a11] - 2026-12-04
 
 ### Fixed
