@@ -9,6 +9,8 @@ On real scanned book pages in 34 languages, glyphly beats Tesseract (with its be
 and the language named) in 17 languages, Tesseract wins 7 and 10 are even, with no
 language named to glyphly (see [Accuracy](#accuracy)).
 
+![A two-column 1894 German scan with every line boxed, and the text glyphly read from it in reading order](https://raw.githubusercontent.com/JordanManoj/glyphly/main/docs/img/glyphly-before-after.png)
+
 **Slides:** glyphly is part of the
 [gleanly slide deck (PDF)](https://github.com/JordanManoj/gleanly/blob/main/docs/slides/gleanly-slides.pdf).
 
