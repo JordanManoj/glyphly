@@ -276,6 +276,7 @@ class Reader:
         self._chars = charset(self._rec)
         self._scripts: dict[str, ReadFn] = {}
         self._missing: set[str] = set()  # script models that could not be loaded
+        self._unsupported: dict[str, str] = {}  # script -> why this ONNX Runtime cannot run it
         self._last_word: str | None = None  # word script that won the previous page
         self._disabled: set[str] = set()  # scripts never used (benchmarks compare without)
         self._word_lru: list[str] = []  # loaded word models, least recently used first
@@ -312,7 +313,24 @@ class Reader:
                     raise
                 self._missing.add(script)
                 return None
-            self._scripts[script] = _reader(_session(path))
+            try:
+                session = _session(path)
+            except Exception as exc:
+                if "NOT_IMPLEMENTED" not in str(exc):
+                    raise
+                # The model uses an operator this ONNX Runtime lacks (int8 word models on
+                # onnxruntime 1.23, the last release for Python 3.10).
+                import onnxruntime as ort
+
+                msg = (
+                    f"the {script} model needs a newer ONNX Runtime than {ort.__version__}: "
+                    "use Python 3.11 or later (pip then installs onnxruntime 1.32+)"
+                )
+                if script in self.wanted:
+                    raise models.ModelError(msg) from exc
+                self._unsupported[script] = msg
+                return None
+            self._scripts[script] = _reader(session)
         return self._scripts[script]
 
     def _identify(self, crops: list[np.ndarray]) -> list[tuple[str, float]]:
@@ -432,6 +450,10 @@ class Reader:
                     f"{len(todo)} lines may be in another script, but these models are not "
                     f"available: {', '.join(sorted(self._missing))} "
                     "(run `glyphly download --all` once while online)"
+                )
+            if self._unsupported:
+                steps.append(
+                    "skipped, ONNX Runtime too old: " + "; ".join(self._unsupported.values())
                 )
             wins: dict[str, int] = {}
             for _, script in best.values():

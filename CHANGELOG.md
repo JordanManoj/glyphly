@@ -4,6 +4,13 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Python 3.10 (onnxruntime 1.23): the Assamese, Malayalam and Odia word models need an
+  operator that ONNX Runtime version lacks. Auto mode used to crash on such pages (even on
+  Bengali ones); it now skips the model, says why, and reads on. Naming one of these
+  languages gives a clear error. Python 3.11+ is not affected.
+
 ### Added
 
 - Per-script regression tests (`tests/test_scripts.py`): one printed line in each of 20

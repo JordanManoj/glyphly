@@ -22,6 +22,16 @@ from glyphly import ModelError, Reader
 DATA = Path(__file__).parent / "data" / "lines"
 LINES: dict[str, dict[str, str]] = json.loads((DATA / "lines.json").read_text("utf-8"))
 LIMIT = {"as": 0.08, "or": 0.12, "ml": 0.14}  # everything else: 0.05
+OLD_ORT_GAPS = {"as", "ml", "or"}
+# Auto mode on onnxruntime 1.23 reads Assamese with the Bengali model (ৰ comes out as ব).
+OLD_ORT_LIMIT = {"as": 0.17}
+
+
+def _old_ort() -> bool:
+    import onnxruntime as ort
+
+    major, minor = (int(x) for x in ort.__version__.split(".")[:2])
+    return (major, minor) < (1, 24)
 
 
 def _norm(text: str) -> str:
@@ -47,7 +57,9 @@ def _reader(lang: str) -> Reader:
     if lang not in _readers:
         try:
             _readers[lang] = Reader(lang=lang, download=False)
-        except ModelError:
+        except ModelError as exc:
+            if "newer ONNX Runtime" in str(exc):
+                raise
             pytest.skip("model files not downloaded (run `glyphly download --all`)")
     return _readers[lang]
 
@@ -62,8 +74,22 @@ def test_every_line_has_an_image() -> None:
 @pytest.mark.parametrize("key", sorted(LINES))
 def test_script_is_read(key: str, mode: str) -> None:
     line = LINES[key]
-    reader = _reader(line["lang"] if mode == "named" else "auto")
-    page = reader.read(Image.open(DATA / f"{key}.png"))
+    try:
+        reader = _reader(line["lang"] if mode == "named" else "auto")
+        page = reader.read(Image.open(DATA / f"{key}.png"))
+    except ModelError as exc:
+        # Python 3.10 tops out at onnxruntime 1.23, which cannot run the int8 word models
+        # (Assamese, Malayalam, Odia): named, they must fail with this clear message.
+        gap = mode == "named" and key in OLD_ORT_GAPS and _old_ort()
+        if gap and "newer ONNX Runtime" in str(exc):
+            pytest.skip(str(exc))
+        raise
+    if key in OLD_ORT_GAPS and _old_ort() and any("ONNX Runtime too old" in s for s in page.steps):
+        # Auto mode did not crash: it said why and fell back to a model this runtime can
+        # run, which cannot read the script, so the text is not checked.
+        pytest.skip("this ONNX Runtime cannot run the model; auto mode fell back")
     cer = _cer(line["text"], page.text)
     limit = LIMIT.get(key, 0.05)
+    if _old_ort():
+        limit = OLD_ORT_LIMIT.get(key, limit)
     assert cer <= limit, f"{key} ({mode}): CER {cer:.1%} > {limit:.0%}; read {page.text!r}"

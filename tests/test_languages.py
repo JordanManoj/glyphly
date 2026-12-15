@@ -77,6 +77,14 @@ def test_latin_page_never_loads_script_models(reader: Reader) -> None:
     assert len(page.steps) == 1  # no other script was tried
 
 
+def _skip_on_old_onnxruntime() -> None:
+    """onnxruntime 1.23 (the last for Python 3.10) cannot run the int8 word models."""
+    import onnxruntime as ort
+
+    if tuple(int(x) for x in ort.__version__.split(".")[:2]) < (1, 24):
+        pytest.skip("onnxruntime < 1.24 cannot run the int8 Malayalam word model")
+
+
 def _font_or_skip(path: str, size: int = 40) -> ImageFont.FreeTypeFont:
     if not Path(path).is_file():
         pytest.skip(f"font {path} is not on this machine")
@@ -84,6 +92,7 @@ def _font_or_skip(path: str, size: int = 40) -> ImageFont.FreeTypeFont:
 
 
 def test_malayalam_is_read_with_its_word_model(reader: Reader) -> None:
+    _skip_on_old_onnxruntime()
     font = _font_or_skip(r"C:\Windows\Fonts\Nirmala.ttc")
     if not (home() / SCRIPT_MODELS["malayalam"].name).exists():
         pytest.skip("the Malayalam model is not downloaded (glyphly download --all)")
@@ -105,6 +114,7 @@ def _script_id_or_skip() -> None:
 
 
 def test_malayalam_is_identified_in_auto_mode() -> None:
+    _skip_on_old_onnxruntime()
     """No language named: the script identifier sees Malayalam and its word model reads it."""
     font = _font_or_skip(r"C:\Windows\Fonts\Nirmala.ttc")
     _script_id_or_skip()

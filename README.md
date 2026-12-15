@@ -142,6 +142,10 @@ Serbian have only a few validated pages. Reproduce: `python -m bench.real fetch`
 
 ## Languages
 
+> **Python 3.10:** Assamese, Malayalam and Odia need Python 3.11 or later. Their models
+> need a newer ONNX Runtime than 1.23 (the last release for Python 3.10). On 3.10, naming
+> one of these languages gives a clear error, and auto mode reads the other scripts as usual.
+
 `glyphly.read()` works out the script by itself: Latin-script languages, Chinese and
 Japanese are read by the default model; lines that look misread are re-read with the
 matching script model (downloaded the first time a page needs it, 8 to 14 MB each, checked
