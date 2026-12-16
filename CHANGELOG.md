@@ -4,6 +4,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a12] - 2026-12-16
+
 ### Fixed
 
 - Python 3.10 (onnxruntime 1.23): the Assamese, Malayalam and Odia word models need an
