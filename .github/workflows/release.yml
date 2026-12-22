@@ -36,8 +36,11 @@ jobs:
           name: dist
           path: dist/
 
+  macos:
+    uses: ./.github/workflows/macos.yml
+
   publish:
-    needs: build
+    needs: [build, macos]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

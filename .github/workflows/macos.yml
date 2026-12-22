@@ -1,0 +1,33 @@
+name: macOS
+
+# The tests on macOS, kept out of every-push CI: GitHub's hosted Macs are often busy, and a
+# job that never gets a machine is cancelled and marks the whole run failed. Runs weekly,
+# on demand, and before every release (release.yml calls it; publishing waits for it).
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      GLYPHLY_HOME: ${{ github.workspace }}/.models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Cache the model files (keyed on their pinned fingerprints)
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: glyphly-models-${{ hashFiles('src/glyphly/models.py') }}
+      - run: uv run glyphly download --all
+      - run: uv run pytest

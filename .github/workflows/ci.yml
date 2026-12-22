@@ -24,14 +24,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every Python on Linux; one on Windows and macOS (macOS runners are scarce and count
-        # tenfold against a private repository's free minutes).
+        # Every Python on Linux; one on Windows. macOS runs weekly and before releases
+        # instead (macos.yml): hosted Macs are often busy, and a job that gets none fails.
         os: [ubuntu-latest]
         python: ["3.10", "3.11", "3.12", "3.13"]
         include:
           - os: windows-latest
-            python: "3.12"
-          - os: macos-latest
             python: "3.12"
     env:
       GLYPHLY_HOME: ${{ github.workspace }}/.models
