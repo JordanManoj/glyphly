@@ -45,6 +45,13 @@ schema) and hOCR. From Python: `glyphly.export.to_pdf([(image, page), ...])`,
 For many images, create one `glyphly.Reader()` and call `reader.read(...)` on each: the
 models load once.
 
+**From AI assistants and agent frameworks.** glyphly is the OCR engine of
+[gleanly](https://github.com/JordanManoj/gleanly), which turns web pages, PDFs and scans
+into clean Markdown. Through gleanly, glyphly reads scans in AI assistants and IDEs (an
+[MCP server](https://jordanmanoj.github.io/gleanly/docs/guide/ai/#mcp-server), in the
+official MCP Registry) and in [LangChain and LlamaIndex](https://jordanmanoj.github.io/gleanly/docs/guide/ai/):
+`pip install "gleanly[mcp,pdf,ocr]"`.
+
 ## How it works
 
 1. **Find text lines.** A small segmentation network (PP-OCRv6 detection) marks text
