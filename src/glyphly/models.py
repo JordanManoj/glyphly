@@ -183,11 +183,12 @@ SCRIPT_MODELS["arabic"] = ModelFile(
 )
 # glyphly's own Gurmukhi (Punjabi) line model, trained the same way on Punjabi Wikipedia and
 # proofread Wikisource book pages (books in the real-scan benchmark left out) in 9 fonts.
-# On real scans it replaced the IndicPhotoOCR word model: median CER 26% -> 13%.
+# On real scans it replaced the IndicPhotoOCR word model: median CER 26% -> 13%; v2
+# (retrained with wider gaps between words) 13.3% -> 11.6%.
 SCRIPT_MODELS["gurmukhi"] = ModelFile(
-    "punjabi_lines_v1.onnx",
-    f"{_WORDS}/punjabi_lines_v1.onnx",
-    "3b759aaa6d5d955ee52547e91eb68099115361e4eefcd164839249e9b636851b",
+    "punjabi_lines_v2.onnx",
+    f"{_WORDS}/punjabi_lines_v2.onnx",
+    "de0f824de1f2b9aa3c1d67978b960615e6f47d46c749a5e97cb888fdce724b1b",
     14.1,
 )
 # glyphly's own Gujarati line model, trained the same way in 11 fonts. On real scans it

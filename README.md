@@ -117,7 +117,7 @@ by more than one point):
 | Persian | 27% | **21%** | 9 |
 | Polish | **2.7%** | 17% | 12 |
 | Portuguese | 2.3% | 2.5% | 12 |
-| Punjabi | 13% | **9.0%** | 12 |
+| Punjabi | 12% | **9.0%** | 12 |
 | Russian | 7.3% | 7.7% | 12 |
 | Sanskrit | **21%** | 24% | 12 |
 | Serbian | 2.6% | 2.9% | 1 |
@@ -130,10 +130,10 @@ by more than one point):
 | Vietnamese | 18% | **7.7%** | 12 |
 
 **glyphly is better in 17 languages, Tesseract in 7, and 10 are even**; the mean of
-the medians is 14.4% for glyphly and 18.6% for Tesseract, at about 6 seconds
+the medians is 14.3% for glyphly and 18.6% for Tesseract, at about 6 seconds
 a page each on a laptop CPU. Arabic, Persian, Punjabi, Gujarati, Bengali, Kannada and
 Hebrew are read by glyphly's own print-trained line models (median error against the
-scene-text models they replace: Arabic 39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 13%,
+scene-text models they replace: Arabic 39% -> 22%, Persian 49% -> 27%, Punjabi 26% -> 12%,
 Gujarati 36% -> 29%, Bengali 11% -> 7.9%, Kannada 15% -> 11%, Hebrew 91% (no reader) ->
 23%, the latest; on Persian glyphly finds more words than Tesseract, word F1 0.55 vs 0.53).
 Two-column pages whose gutter is crossed by a page number or by lines glued across a thin
@@ -192,7 +192,7 @@ character error:
 | Bengali | 87% | 12% (7.9% with glyphly's own line model, 0.2.0a8) |
 | Assamese | not readable | 14% |
 | Malayalam (many 18th-19th century books) | 92% | 26% |
-| Punjabi | not readable | 28% (13% with glyphly's own line model, 0.2.0a6) |
+| Punjabi | not readable | 28% (12% with glyphly's own line model, v2 in 0.2.0a13) |
 | Gujarati (3 pages) | not readable | 36% (29% with glyphly's own line model, 0.2.0a7) |
 | Kannada | not readable | 15% (11% with glyphly's own line model, 0.2.0a9) |
 
@@ -230,7 +230,7 @@ real scanned pages it never saw in training it names the script correctly 94.2% 
 - [x] Script identifier (glyphly's own model): Indian scripts without naming the language
 - [x] Searchable PDF, ALTO XML and hOCR output
 - [x] Head-to-head on real scans with Tesseract: glyphly better in 17 languages,
-      Tesseract in 7, 10 even (mean of medians 14.4% vs 18.6%)
+      Tesseract in 7, 10 even (mean of medians 14.3% vs 18.6%)
 - [x] Two-column pages whose gutter is crossed by a page number or glued lines
       (0.2.0a11: German 56% -> 14%)
 - [ ] Close the remaining gaps: Bengali, Gujarati, Marathi, Punjabi (retraining),

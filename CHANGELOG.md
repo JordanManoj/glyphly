@@ -4,6 +4,15 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+## [0.2.0a13] - 2026-12-23
+
+### Changed
+
+- Punjabi (Gurmukhi) uses glyphly's retrained line model `punjabi_lines_v2.onnx` (trained
+  with wider gaps between words). On the 12 real Punjabi scans the median character error
+  falls from 13.3% to 11.6% (word F1 about the same, 0.71); Tesseract's print-trained model
+  still leads Punjabi at 9.0%. Mean of the medians over 34 languages: 14.3%.
+
 ## [0.2.0a12] - 2026-12-16
 
 ### Fixed
